@@ -1,5 +1,17 @@
 # Sculta
 
+> **This is a fork.** It adds [**Sculta Studio**](studio/), a self-hosted web app that turns a chat into 3D scenes for three.js.
+> A cheap model plans the room, the engine builds it one object at a time, and the viewer watches the furniture arrive.
+> Includes a build queue, a "✨ improve scene" detail pass, GLB/OBJ/STL upload, export to GLB/OBJ/STL/3MF/STEP, remote MCP and Docker.
+>
+> **[Live demo and landing page](https://neo37.github.io/sculta/)** · [Studio README](studio/README.md) · [Deploy on a VDS](studio/README.md#run-on-a-vds) · Upstream engine: [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta)
+>
+> <a href="https://neo37.github.io/sculta/"><img src="studio/site/shots/desktop.png" alt="Sculta Studio: three.js viewer and object list" width="100%" /></a>
+>
+> Everything below is the upstream engine README, unchanged.
+
+---
+
 **A ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D polyhedral modeling engine built for AI agents — CLI, WASM, and MCP server.**
 
 <p align="center">
