@@ -80,7 +80,12 @@ export function tryElement(scene, el, code) {
     let warnings = [];
     try {
       warnings = (s.lint().findings || [])
-        .filter((f) => [...mine].some((p) => (f.part || '').split('<->').includes(p) || f.message?.includes(p)))
+        .filter((f) => {
+          const ps = (f.part || '').split('<->');
+          if (!ps.some((p) => mine.has(p))) return false;
+          // Pieces of one object may overlap on purpose (cushion on a seat); only clashes with other objects count.
+          return !(f.code === 'PART_INTERSECTION' && ps.length === 2 && ps.every((p) => mine.has(p)));
+        })
         .map((f) => `${f.code}: ${f.part}: ${f.message}`);
     } catch { /* lint is advisory */ }
     return { ok: true, parts, bbox: bboxOf(parts, inv), warnings };
