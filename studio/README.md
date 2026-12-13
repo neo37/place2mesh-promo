@@ -91,4 +91,6 @@ npm install
 ANTHROPIC_API_KEY=... APP_PASSWORD=dev npm run dev   # http://localhost:3000
 ```
 
+Working notes, test status and Sculta gotchas: [NOTES.md](NOTES.md).
+
 Sculta is GPL-3.0-or-later, and so is this studio.
