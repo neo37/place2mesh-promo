@@ -1,0 +1,34 @@
+# Floor — Oak floor 4×4 m
+floor = box(4, 4, 0.1, z0=-0.1) | mat("oak", color=(0.62,0.45,0.30), roughness=0.7)
+
+# Back wall — Plaster wall with a window
+wall_back = box(4, 0.1, 2.6, at=(0, 2.05, 1.3)) | cut(box(1.2, 0.4, 1.0, at=(0.6, 2.05, 1.5))) | mat("plaster", color=(0.92,0.90,0.86), roughness=0.9)
+
+# Left wall — Plaster wall
+wall_left = box(0.1, 4.2, 2.6, at=(-2.05, 0.05, 1.3)) | mat("plaster", color=(0.92,0.90,0.86), roughness=0.9)
+
+# Rug — Round wool rug, 1.6 m
+rug = cyl(0.8, 0.012, segs=64, at=(-0.4, 0.6, 0.006)) | mat("wool", color=(0.78,0.66,0.48), roughness=1)
+
+# Armchair — Blue fabric armchair
+_c = (0.20,0.36,0.50)
+armchair = box(0.8, 0.8, 0.18, at=(-1.2, 0.9, 0.35)) | add(box(0.8, 0.18, 0.6, at=(-1.2, 1.21, 0.7))) | add(box(0.14, 0.8, 0.45, at=(-1.57, 0.9, 0.5))) | add(box(0.14, 0.8, 0.45, at=(-0.83, 0.9, 0.5))) | bevel(sharp, 0.02) | align_z0(0.02) | mat("fabric", color=_c, roughness=0.95)
+
+# Coffee table — Round walnut table on a steel pedestal
+table = cyl(0.45, 0.04, segs=64, at=(0.4, 0.3, 0.72)) | bevel(outer_rim, 0.01) | mat("walnut", color=(0.35,0.22,0.13), roughness=0.4)
+table_base = cyl(0.04, 0.68, at=(0.4, 0.3, 0.36)) | add(cyl(0.25, 0.02, segs=48, at=(0.4, 0.3, 0.01))) | mat("steel", color=(0.15,0.15,0.16), metallic=1, roughness=0.3)
+
+# Bookshelf — Tall white shelf with books against the left wall
+_frame = box(0.32, 1.0, 1.9, at=(-1.83, -0.9, 0.95)) | cut(box(0.3, 0.94, 1.84, at=(-1.80, -0.9, 0.95)))
+_shelves = box(0.3, 0.96, 0.025, at=(-1.82, -0.9, 0.5)) | array(3, (0, 0, 0.45))
+bookshelf = _frame | add(_shelves) | mat("white_lacquer", color=(0.93,0.93,0.92), roughness=0.4)
+_b = box(0.22, 0.05, 0.3, at=(-1.8, -1.3, 0.69)) | array(6, (0, 0.07, 0))
+bookshelf_books = _b | add(box(0.22, 0.05, 0.26, at=(-1.8, -0.75, 1.13)) | array(7, (0, 0.065, 0))) | add(box(0.22, 0.06, 0.28, at=(-1.8, -1.2, 1.59)) | array(4, (0, 0.08, 0))) | mat("covers", color=(0.55,0.18,0.16), roughness=0.7)
+
+# Plant — Ficus in a clay pot
+plant_pot = revolve([(0,0),(0.16,0),(0.2,0.35),(0.18,0.35),(0.14,0.03),(0,0.03)], segs=48) | move(1.5, 1.5, 0) | mat("clay", color=(0.75,0.38,0.25), roughness=0.8)
+plant = sphere(0.32) | scale(1, 1, 1.4) | move(1.5, 1.5, 0.75) | mat("leaf", color=(0.22,0.50,0.25), roughness=0.8)
+
+# Floor lamp — Black pole with a warm linen shade
+lamp = cyl(0.02, 1.4, at=(-1.75, 1.65, 0.71)) | add(cyl(0.15, 0.02, segs=48, at=(-1.75, 1.65, 0.01))) | mat("steel", color=(0.12,0.12,0.13), metallic=1, roughness=0.3)
+lamp_shade = cone(0.2, 0.09, 0.28, at=(-1.75, 1.65, 1.52)) | shell(0.008, open_top=true) | mat("linen", color=(0.98,0.93,0.80), emissive=(1.0,0.82,0.55), double_sided=true)

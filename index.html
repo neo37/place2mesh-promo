@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sculta Studio — text to 3D scenes for three.js</title>
+  <meta name="description" content="A self-hosted studio that turns a chat into 3D scenes for three.js, one object at a time. Docker, MCP, GLB export. Built on the Sculta engine." />
+  <meta property="og:title" content="Sculta Studio" />
+  <meta property="og:description" content="Describe a room. Receive a GLB. The furniture arrives one piece at a time, as furniture does." />
+  <meta property="og:image" content="https://neo37.github.io/sculta/shots/desktop.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1l6 3.5v7L8 15l-6-3.5v-7z' fill='%237c9cff'/></svg>" />
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    } }
+  </script>
+  <style>
+    :root { --bg:#111318; --panel:#1a1d24; --line:#2c313d; --text:#e8eaf0; --muted:#8e95a8; --accent:#7c9cff; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+    pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    nav { display: flex; gap: 20px; align-items: center; padding: 18px 0; }
+    nav .logo { font-weight: 700; font-size: 18px; color: var(--text); display: flex; gap: 8px; align-items: center; }
+    nav .spacer { flex: 1; }
+    .hero { padding: 36px 0 18px; }
+    .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .hero .epigraph { color: var(--muted); font-style: italic; margin: 0 0 18px; max-width: 680px; }
+    .hero p.lead { font-size: 18px; max-width: 720px; margin: 0 0 22px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-weight: 600; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #0c1020; }
+    .btn:hover { text-decoration: none; filter: brightness(1.08); }
+
+    #demo { position: relative; margin: 28px 0 8px; height: min(62vh, 560px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #15171c; }
+    #demo canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #demo .bar { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; pointer-events: none; }
+    #demo .bar > * { pointer-events: auto; }
+    #demo .bar button, #demo .bar a { font: inherit; font-size: 13.5px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: #1d2027e6; color: var(--text); cursor: pointer; }
+    #demo .tag { font-size: 13px; color: var(--muted); background: #1d2027e6; padding: 5px 10px; border-radius: 8px; }
+    #demo .hint { position: absolute; bottom: 10px; left: 12px; font-size: 12.5px; color: var(--muted); pointer-events: none; }
+    #picked { position: absolute; bottom: 10px; right: 12px; font-size: 13px; background: #1d2027e6; padding: 5px 10px; border-radius: 8px; }
+    #drop { position: absolute; inset: 10px; border: 2px dashed var(--accent); border-radius: 12px; display: none; place-items: center; background: #7c9cff22; }
+    .caption { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+
+    h2 { font-size: 26px; margin: 56px 0 14px; letter-spacing: -0.01em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: step; }
+    .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
+    .flow div::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #0c1020; font-weight: 700; font-size: 13px; margin-right: 8px; }
+    .shots { display: grid; grid-template-columns: 3fr 1fr; gap: 14px; align-items: start; }
+    .shots img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    td code { white-space: nowrap; }
+    footer { margin: 70px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+    @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } .shots img.m { max-width: 320px; margin: 0 auto; } nav .hide-m { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="./"><svg width="20" height="20" viewBox="0 0 16 16"><path d="M8 1l6 3.5v7L8 15l-6-3.5v-7z" fill="#7c9cff"/></svg>Sculta Studio</a>
+      <span class="spacer"></span>
+      <a class="hide-m" href="#how">How it works</a>
+      <a class="hide-m" href="#deploy">Deploy</a>
+      <a class="hide-m" href="#mcp">MCP</a>
+      <a href="https://github.com/neo37/sculta/tree/main/studio">GitHub</a>
+    </nav>
+
+    <section class="hero">
+      <h1>Describe a room.<br />Receive a GLB.</h1>
+      <p class="epigraph">The furniture was never there. Then someone typed “armchair”, a queue noticed, and now it has a bounding box.</p>
+      <p class="lead">A self-hosted studio that turns a chat into 3D scenes for three.js. A cheap model plans the scene, the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine builds it one object at a time and checks every piece, and the viewer updates live. Upload your own meshes, export anything, or drive it all from Claude Code over MCP.</p>
+      <div class="btns">
+        <a class="btn primary" href="#deploy">Run it on a VDS</a>
+        <a class="btn" href="https://github.com/neo37/sculta/tree/main/studio">Source code</a>
+        <a class="btn" href="models/reading-corner.glb" download>Download demo GLB</a>
+      </div>
+    </section>
+
+    <div id="demo">
+      <canvas id="c"></canvas>
+      <div class="bar">
+        <span class="tag">Demo scene: 9 objects, 13 parts, built by Sculta</span>
+        <button id="fit">Reset view</button>
+        <a href="models/reading-corner.sculta" target="_blank">View .sculta source</a>
+        <button id="open">Open your GLB…</button>
+        <input id="file" type="file" accept=".glb,.gltf" hidden />
+      </div>
+      <div class="hint">Drag to orbit · scroll to zoom · click an object · drop a .glb here</div>
+      <div id="picked" hidden></div>
+      <div id="drop">Drop a .glb to view it</div>
+    </div>
+    <p class="caption">This page is static, so there is no chat here, only the result. The demo is the exact GLB the studio exports, rendered with plain three.js and <code>GLTFLoader</code>. Every Sculta part is a named node, so you can click it.</p>
+
+    <h2 id="how">How it works</h2>
+    <div class="flow">
+      <div>You describe the scene in the chat, or call <code>chat</code> over MCP.</div>
+      <div>A planner (Claude Haiku 5.5) splits it into objects with sizes and positions.</div>
+      <div>The queue builds them <b>one at a time</b>. For each, the model writes Sculta-Pipe code.</div>
+      <div>The server evaluates it on top of the scene and runs a geometry lint. Errors go back to the model, up to 4 attempts.</div>
+      <div>The scene is rebuilt into a GLB in milliseconds and pushed to every open viewer.</div>
+    </div>
+
+    <h2>What you get</h2>
+    <div class="grid">
+      <div class="card"><h3>Chat that edits geometry</h3><p>“Make the sofa green and move it to the window”. The planner turns this into a precise change for one object, and the queue applies it.</p></div>
+      <div class="card"><h3>✨ Improve scene</h3><p>One button runs a detail pass over every object in turn: bevels, legs, handles, trims, material splits. You can also improve a single object.</p></div>
+      <div class="card"><h3>Objects, not a blob</h3><p>Every object has its own code, history, undo, regenerate and hand edit. Click a mesh in the viewer to select its object.</p></div>
+      <div class="card"><h3>Bring your own mesh</h3><p>Upload GLB, OBJ or STL, or drag and drop it. Then move, scale and recolor it from the chat like anything else.</p></div>
+      <div class="card"><h3>Export everything</h3><p>The whole scene or any object as GLB for three.js, OBJ, STL, 3MF, STEP or the <code>.sculta</code> source.</p></div>
+      <div class="card"><h3>Remote MCP</h3><p>Claude Code sees the same scenes, edits them, renders PNG previews and downloads exports. Changes show up in the browser immediately.</p></div>
+      <div class="card"><h3>Cheap to run</h3><p>Claude Haiku 5.5 at $0.10 / $0.50 per million tokens. The engine is a 0.8 MB WebAssembly module, about 100 MB RAM in total.</p></div>
+      <div class="card"><h3>Hard to hang</h3><p>Sculta runs in a worker thread with a timeout, so a runaway script fails one object instead of the whole server.</p></div>
+    </div>
+
+    <h2>Screenshots</h2>
+    <div class="shots">
+      <img src="shots/desktop.png" alt="Studio on desktop: viewer and object list" loading="lazy" />
+      <img class="m" src="shots/mobile.png" alt="Studio on a phone" loading="lazy" />
+    </div>
+    <p class="caption">The interface is in Russian. Geometry is international.</p>
+
+    <h2 id="deploy">Deploy on a VDS</h2>
+    <p>1 vCPU and 1 GB RAM is enough. You need Docker and an Anthropic API key.</p>
+<pre>git clone https://github.com/neo37/sculta.git
+cd sculta/studio
+cp .env.example .env        # ANTHROPIC_API_KEY, APP_PASSWORD
+docker compose up -d --build                     # http://127.0.0.1:3000
+
+# with HTTPS: set DOMAIN and PUBLIC_URL in .env, point DNS at the server
+docker compose --profile https up -d --build     # Caddy + Let's Encrypt</pre>
+    <p>Scenes, uploads and builds live in <code>./data</code>. Copy that folder to back up.</p>
+
+    <h2 id="mcp">Connect Claude Code</h2>
+<pre>claude mcp add --transport http sculta-studio https://3d.example.com/mcp \
+  --header "Authorization: Bearer &lt;APP_PASSWORD&gt;"</pre>
+    <table>
+      <tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>create_scene</code>, <code>list_scenes</code>, <code>get_scene</code></td><td>scenes, objects, bounding boxes, errors, code</td></tr>
+      <tr><td><code>chat</code></td><td>the same director as the web chat</td></tr>
+      <tr><td><code>add_objects</code>, <code>modify_object</code>, <code>improve_scene</code></td><td>generation by the server model, through the queue</td></tr>
+      <tr><td><code>set_object_code</code></td><td>write Sculta code yourself and get build errors and lint back</td></tr>
+      <tr><td><code>upload_object</code></td><td>GLB / OBJ / STL from base64 or a URL</td></tr>
+      <tr><td><code>export</code>, <code>render</code></td><td>signed download links and PNG previews</td></tr>
+      <tr><td><code>remove_objects</code>, <code>undo_object</code>, <code>queue_status</code>, <code>sculta_spec</code></td><td>the rest</td></tr>
+    </table>
+
+    <h2>Use the result in three.js</h2>
+<pre>import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+new GLTFLoader().load('reading-corner.glb', (gltf) => {
+  scene.add(gltf.scene);                                  // already Y-up, meters
+  gltf.scene.getObjectByName('armchair').position.x += 0.5; // nodes are named after objects
+});</pre>
+
+    <footer>
+      Sculta Studio lives in <a href="https://github.com/neo37/sculta">neo37/sculta</a>, a fork of <a href="https://github.com/wrong-nebula/sculta">wrong-nebula/sculta</a>.
+      GPL-3.0-or-later. three.js is served from jsDelivr.
+    </footer>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const canvas = document.getElementById('c');
+    const box = document.getElementById('demo');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x15171c);
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.6;
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 100);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.6;
+    canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; });
+    const sun = new THREE.DirectionalLight(0xfff1dd, 2.4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0005;
+    scene.add(sun, sun.target, new THREE.HemisphereLight(0xbfd4ff, 0x3a2a1a, 0.45));
+    const grid = new THREE.GridHelper(20, 20, 0x3a4050, 0x262a33);
+    scene.add(grid);
+
+    let model = null;
+    function frame() {
+      if (!model) return;
+      const b = new THREE.Box3().setFromObject(model);
+      const size = Math.max(b.getSize(new THREE.Vector3()).length(), 0.5);
+      const c = b.getCenter(new THREE.Vector3());
+      controls.target.copy(c);
+      camera.position.copy(c).add(new THREE.Vector3(0.75, 0.62, 0.95).multiplyScalar(size));
+      camera.near = size / 1000; camera.far = size * 30; camera.updateProjectionMatrix();
+      const s = sun.shadow.camera, r = size / 1.4;
+      s.left = s.bottom = -r; s.right = s.top = r; s.far = size * 5; s.updateProjectionMatrix();
+      sun.position.copy(c).add(new THREE.Vector3(0.5, 0.9, 0.35).multiplyScalar(size));
+      sun.target.position.copy(c);
+      grid.position.y = b.min.y - 0.001;
+    }
+    function show(gltf) {
+      if (model) scene.remove(model);
+      model = gltf.scene;
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = o.receiveShadow = true;
+        o.material = o.material.clone();
+        if (o.material.emissive?.getHex()) o.material.emissiveIntensity = 1.5;
+      });
+      scene.add(model);
+      frame();
+    }
+    const loader = new GLTFLoader();
+    loader.load('models/reading-corner.glb', show);
+    document.getElementById('fit').onclick = frame;
+
+    function resize() {
+      renderer.setSize(box.clientWidth, box.clientHeight, false);
+      camera.aspect = box.clientWidth / box.clientHeight;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(box);
+
+    // Click to pick: highlight the clicked node and show its name.
+    const ray = new THREE.Raycaster();
+    const picked = document.getElementById('picked');
+    let down = null, lit = null;
+    canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+    canvas.addEventListener('pointerup', (e) => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !model) return;
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const hit = ray.intersectObject(model, true)[0];
+      if (lit) { lit.material.emissive.copy(lit.userData.e); lit.material.emissiveIntensity = lit.userData.i; lit = null; }
+      if (!hit) { picked.hidden = true; return; }
+      lit = hit.object;
+      lit.userData.e = lit.material.emissive.clone(); lit.userData.i = lit.material.emissiveIntensity;
+      lit.material.emissive.set(0x3355ff); lit.material.emissiveIntensity = 0.45;
+      let n = hit.object; while (n.parent && !n.name) n = n.parent;
+      picked.textContent = `getObjectByName('${n.name}')`;
+      picked.hidden = false;
+    });
+
+    // Local GLB viewer: nothing is uploaded anywhere.
+    function openFile(f) {
+      if (!f) return;
+      f.arrayBuffer().then((buf) => loader.parse(buf, '', show, (err) => alert('Not a valid glTF: ' + err.message)));
+    }
+    const file = document.getElementById('file');
+    document.getElementById('open').onclick = () => file.click();
+    file.onchange = () => openFile(file.files[0]);
+    const drop = document.getElementById('drop');
+    box.addEventListener('dragover', (e) => { e.preventDefault(); drop.style.display = 'grid'; });
+    box.addEventListener('dragleave', (e) => { if (!box.contains(e.relatedTarget)) drop.style.display = 'none'; });
+    box.addEventListener('drop', (e) => { e.preventDefault(); drop.style.display = 'none'; openFile(e.dataTransfer.files[0]); });
+
+    renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+  </script>
+</body>
+</html>
