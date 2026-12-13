@@ -1,0 +1,20 @@
+{
+  "name": "sculta-studio",
+  "version": "1.0.0",
+  "description": "Text to 3D scenes for three.js: chat, build queue, MCP. Built on Sculta.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "sculta-3d": "^0.4.6",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "private": true
+}

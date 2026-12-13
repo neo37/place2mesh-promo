@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sculta Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1l6 3.5v7L8 15l-6-3.5v-7z' fill='%237c9cff'/></svg>" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="login" class="overlay" hidden>
+    <form id="login-form" class="card">
+      <h1>Sculta Studio</h1>
+      <p class="muted">Текст → 3D-сцена → three.js</p>
+      <input id="password" type="password" placeholder="Пароль" autocomplete="current-password" autofocus />
+      <button type="submit" class="primary">Войти</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <select id="scene-select" title="Сцена"></select>
+      <button id="scene-new" title="Новая сцена">＋</button>
+      <button id="scene-rename" title="Переименовать">✎</button>
+      <button id="scene-delete" title="Удалить сцену">🗑</button>
+      <span id="queue-status" class="muted"></span>
+      <span class="spacer"></span>
+      <button id="mcp-info" title="Подключение MCP">MCP</button>
+      <button id="logout" title="Выйти">⎋</button>
+    </header>
+
+    <main>
+      <section id="viewer">
+        <canvas id="canvas"></canvas>
+        <div id="viewer-tools">
+          <button id="improve" class="primary" title="Детализировать каждый объект по очереди">✨ Улучшить сцену</button>
+          <button id="upload-btn" title="GLB / OBJ / STL">⤒ Загрузить объект</button>
+          <input id="upload" type="file" accept=".glb,.obj,.stl" hidden />
+          <span class="group">
+            <select id="export-format">
+              <option value="glb">GLB</option><option value="obj">OBJ</option><option value="stl">STL</option>
+              <option value="3mf">3MF</option><option value="step">STEP</option><option value="sculta">Sculta</option>
+            </select>
+            <button id="export" title="Скачать сцену">⤓ Скачать сцену</button>
+          </span>
+          <button id="fit" title="Показать всё">⌖</button>
+        </div>
+        <div id="empty-hint" class="muted" hidden>Опишите сцену в чате — объекты появятся здесь по одному.</div>
+        <div id="drop-hint" hidden>Отпустите файл, чтобы загрузить объект</div>
+      </section>
+
+      <aside id="panel">
+        <nav id="tabs">
+          <button data-tab="chat" class="active">Чат</button>
+          <button data-tab="objects">Объекты <span id="obj-count"></span></button>
+        </nav>
+
+        <div id="tab-chat" class="tab active">
+          <div id="messages"></div>
+          <form id="chat-form">
+            <textarea id="chat-input" rows="2" placeholder="Например: уютная гостиная 5×4 м с диваном, журнальным столиком и торшером"></textarea>
+            <button type="submit" class="primary" id="send">➤</button>
+          </form>
+        </div>
+
+        <div id="tab-objects" class="tab">
+          <div id="objects"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="code-dialog">
+    <form method="dialog" id="code-form">
+      <h3 id="code-title">Код объекта</h3>
+      <p class="muted small">Sculta-Pipe, Z вверх, метры. Имена частей — <code id="code-key"></code> или <code>ключ_…</code>, временные — с «_».</p>
+      <textarea id="code-text" spellcheck="false"></textarea>
+      <p id="code-error" class="error"></p>
+      <div class="row">
+        <button value="cancel" formnovalidate>Отмена</button>
+        <button id="code-save" class="primary" value="save">Применить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="mcp-dialog">
+    <form method="dialog">
+      <h3>Подключить MCP</h3>
+      <p class="muted small">Claude Code (или любой MCP-клиент) работает с теми же сценами — изменения сразу видны здесь.</p>
+      <pre id="mcp-cmd"></pre>
+      <div class="row"><button value="close" class="primary">Закрыть</button></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

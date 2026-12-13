@@ -1,0 +1,26 @@
+services:
+  studio:
+    build: .
+    image: sculta-studio
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - ./data:/data
+    mem_limit: 768m
+
+  # HTTPS with an automatic Let's Encrypt certificate: set DOMAIN in .env and run
+  #   docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to studio:3000
+    volumes:
+      - caddy:/data
+    depends_on: [studio]
+
+volumes:
+  caddy:
