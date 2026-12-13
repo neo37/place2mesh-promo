@@ -1,34 +1,178 @@
-# Floor — Oak floor 4×4 m
-floor = box(4, 4, 0.1, z0=-0.1) | mat("oak", color=(0.62,0.45,0.30), roughness=0.7)
+# Sky — Bright panel behind the window, lights the room through the glass
+sky = box(1.8, 0.05, 1.8, at=(0.6, 2.25, 1.6)) | mat("daylight", color=(0.8, 0.88, 1), emissive=(0.62, 0.74, 0.95))
 
-# Back wall — Plaster wall with a window
-wall_back = box(4, 0.1, 2.6, at=(0, 2.05, 1.3)) | cut(box(1.2, 0.4, 1.0, at=(0.6, 2.05, 1.5))) | mat("plaster", color=(0.92,0.90,0.86), roughness=0.9)
+# Floor — Oak boards 20 cm wide with 5 mm seams and staggered end joints
+floor = box(5, 4, 0.08, z0=-0.08)
+  | cut(box(5.2, 0.005, 0.006), at=[(0, -1.8, 0), (0, -1.6, 0), (0, -1.4, 0), (0, -1.2, 0), (0, -1, 0), (0, -0.8, 0), (0, -0.6, 0), (0, -0.4, 0), (0, -0.2, 0), (0, 0, 0), (0, 0.2, 0), (0, 0.4, 0), (0, 0.6, 0), (0, 0.8, 0), (0, 1, 0), (0, 1.2, 0), (0, 1.4, 0), (0, 1.6, 0), (0, 1.8, 0)])
+  | cut(box(0.005, 0.196, 0.006), at=[(-1.1, -1.9, 0), (0.3, -1.9, 0), (1.7, -1.9, 0), (-1.748, -1.7, 0), (-0.348, -1.7, 0), (1.052, -1.7, 0), (-2.396, -1.5, 0), (-0.996, -1.5, 0), (0.404, -1.5, 0), (1.804, -1.5, 0), (-1.645, -1.3, 0), (-0.245, -1.3, 0), (1.155, -1.3, 0), (-2.293, -1.1, 0), (-0.893, -1.1, 0), (0.507, -1.1, 0), (1.907, -1.1, 0), (-1.541, -0.9, 0), (-0.141, -0.9, 0), (1.259, -0.9, 0), (-2.189, -0.7, 0), (-0.789, -0.7, 0), (0.611, -0.7, 0), (2.011, -0.7, 0), (-1.437, -0.5, 0), (-0.037, -0.5, 0), (1.363, -0.5, 0), (-2.086, -0.3, 0), (-0.686, -0.3, 0), (0.714, -0.3, 0), (2.114, -0.3, 0), (-1.334, -0.1, 0), (0.066, -0.1, 0), (1.466, -0.1, 0), (-1.982, 0.1, 0), (-0.582, 0.1, 0), (0.818, 0.1, 0), (2.218, 0.1, 0), (-1.23, 0.3, 0), (0.17, 0.3, 0), (1.57, 0.3, 0), (-1.878, 0.5, 0), (-0.478, 0.5, 0), (0.922, 0.5, 0), (2.322, 0.5, 0), (-1.127, 0.7, 0), (0.273, 0.7, 0), (1.673, 0.7, 0), (-1.775, 0.9, 0), (-0.375, 0.9, 0), (1.025, 0.9, 0), (2.425, 0.9, 0), (-2.423, 1.1, 0), (-1.023, 1.1, 0), (0.377, 1.1, 0), (1.777, 1.1, 0), (-1.671, 1.3, 0), (-0.271, 1.3, 0), (1.129, 1.3, 0), (-2.319, 1.5, 0), (-0.919, 1.5, 0), (0.481, 1.5, 0), (1.881, 1.5, 0), (-1.568, 1.7, 0), (-0.168, 1.7, 0), (1.232, 1.7, 0), (-2.216, 1.9, 0), (-0.816, 1.9, 0), (0.584, 1.9, 0), (1.984, 1.9, 0)])
+  | mat("oak_floor", color=(0.66, 0.48, 0.31), roughness=0.55)
 
-# Left wall — Plaster wall
-wall_left = box(0.1, 4.2, 2.6, at=(-2.05, 0.05, 1.3)) | mat("plaster", color=(0.92,0.90,0.86), roughness=0.9)
+# Back wall — Warm white wall with a 1.4 × 1.4 m window opening
+wall_back = box(5.12, 0.12, 2.8, at=(-0.06, 2.06, 1.4)) | cut(box(1.4, 0.3, 1.4, at=(0.6, 2.06, 1.6)))
+  | mat("paint_warm", color=(0.89, 0.86, 0.8), roughness=0.9)
 
-# Rug — Round wool rug, 1.6 m
-rug = cyl(0.8, 0.012, segs=64, at=(-0.4, 0.6, 0.006)) | mat("wool", color=(0.78,0.66,0.48), roughness=1)
+# Left wall — Sage green accent wall
+wall_left = box(0.12, 4, 2.8, at=(-2.56, 0, 1.4)) | mat("paint_sage", color=(0.58, 0.65, 0.57), roughness=0.9)
 
-# Armchair — Blue fabric armchair
-_c = (0.20,0.36,0.50)
-armchair = box(0.8, 0.8, 0.18, at=(-1.2, 0.9, 0.35)) | add(box(0.8, 0.18, 0.6, at=(-1.2, 1.21, 0.7))) | add(box(0.14, 0.8, 0.45, at=(-1.57, 0.9, 0.5))) | add(box(0.14, 0.8, 0.45, at=(-0.83, 0.9, 0.5))) | bevel(sharp, 0.02) | align_z0(0.02) | mat("fabric", color=_c, roughness=0.95)
+# Skirting — White skirting boards along both walls
+skirting = box(5, 0.018, 0.09, at=(0, 1.991, 0.045)) | add(box(0.018, 2.7, 0.09, at=(-2.491, 0.65, 0.045)))
+  | mat("white_satin", color=(0.95, 0.95, 0.93), roughness=0.35)
+skirting_corner = box(0.018, 0.3, 0.09, at=(-2.491, -1.85, 0.045)) | mat("white_satin", color=(0.95, 0.95, 0.93), roughness=0.35)
 
-# Coffee table — Round walnut table on a steel pedestal
-table = cyl(0.45, 0.04, segs=64, at=(0.4, 0.3, 0.72)) | bevel(outer_rim, 0.01) | mat("walnut", color=(0.35,0.22,0.13), roughness=0.4)
-table_base = cyl(0.04, 0.68, at=(0.4, 0.3, 0.36)) | add(cyl(0.25, 0.02, segs=48, at=(0.4, 0.3, 0.01))) | mat("steel", color=(0.15,0.15,0.16), metallic=1, roughness=0.3)
+# Window — White frame with a cross mullion, glass and a deep sill
+window = box(1.4, 0.1, 1.4, at=(0.6, 2.06, 1.6)) | cut(box(1.3, 0.3, 1.3, at=(0.6, 2.06, 1.6)))
+  | add(box(0.04, 0.08, 1.32, at=(0.6, 2.06, 1.6))) | add(box(1.32, 0.08, 0.04, at=(0.6, 2.06, 1.6)))
+  | mat("frame_white", color=(0.96, 0.96, 0.95), roughness=0.3)
+window_glass = box(1.3, 0.008, 1.3, at=(0.6, 2.104, 1.6)) | mat("glass", color=(0.82, 0.9, 1), alpha=0.22, transmission=0.9, roughness=0.05)
+window_sill = box(1.5, 0.18, 0.04, at=(0.6, 1.91, 0.88)) | bevel(sharp, 0.006) | mat("sill", color=(0.97, 0.97, 0.96), roughness=0.25)
 
-# Bookshelf — Tall white shelf with books against the left wall
-_frame = box(0.32, 1.0, 1.9, at=(-1.83, -0.9, 0.95)) | cut(box(0.3, 0.94, 1.84, at=(-1.80, -0.9, 0.95)))
-_shelves = box(0.3, 0.96, 0.025, at=(-1.82, -0.9, 0.5)) | array(3, (0, 0, 0.45))
-bookshelf = _frame | add(_shelves) | mat("white_lacquer", color=(0.93,0.93,0.92), roughness=0.4)
-_b = box(0.22, 0.05, 0.3, at=(-1.8, -1.3, 0.69)) | array(6, (0, 0.07, 0))
-bookshelf_books = _b | add(box(0.22, 0.05, 0.26, at=(-1.8, -0.75, 1.13)) | array(7, (0, 0.065, 0))) | add(box(0.22, 0.06, 0.28, at=(-1.8, -1.2, 1.59)) | array(4, (0, 0.08, 0))) | mat("covers", color=(0.55,0.18,0.16), roughness=0.7)
+# Curtains — Floor-length linen curtains with soft folds on a brass rod
+curtains_left = cyl(0.045, 2.59, segs=20, at=(-0.68, 1.855, 1.305)) | add(cyl(0.045, 2.59, segs=20), at=[(-0.622, 1.867, 1.305), (-0.564, 1.843, 1.305), (-0.506, 1.855, 1.305), (-0.448, 1.867, 1.305), (-0.39, 1.843, 1.305), (-0.332, 1.855, 1.305), (-0.274, 1.867, 1.305)])
+  | mat("linen", color=(0.87, 0.81, 0.71), roughness=1)
+curtains_right = cyl(0.045, 2.59, segs=20, at=(1.47, 1.855, 1.305)) | add(cyl(0.045, 2.59, segs=20), at=[(1.528, 1.867, 1.305), (1.586, 1.843, 1.305), (1.644, 1.855, 1.305), (1.702, 1.867, 1.305), (1.76, 1.843, 1.305), (1.818, 1.855, 1.305), (1.876, 1.867, 1.305)])
+  | mat("linen", color=(0.87, 0.81, 0.71), roughness=1)
+curtains_rod = cyl(0.014, 2.9, axis=x, at=(0.6, 1.86, 2.62)) | add(sphere(0.032), at=[(-0.85, 1.86, 2.62), (2.05, 1.86, 2.62)])
+  | add(box(0.02, 0.15, 0.02), at=[(-0.55, 1.925, 2.62), (1.75, 1.925, 2.62)])
+  | mat("brass", color=(0.8, 0.62, 0.33), metallic=1, roughness=0.3)
 
-# Plant — Ficus in a clay pot
-plant_pot = revolve([(0,0),(0.16,0),(0.2,0.35),(0.18,0.35),(0.14,0.03),(0,0.03)], segs=48) | move(1.5, 1.5, 0) | mat("clay", color=(0.75,0.38,0.25), roughness=0.8)
-plant = sphere(0.32) | scale(1, 1, 1.4) | move(1.5, 1.5, 0.75) | mat("leaf", color=(0.22,0.50,0.25), roughness=0.8)
+# Radiator — White column radiator, 19 fins, under the window
+radiator = box(0.035, 0.07, 0.5, at=(0.1, 1.95, 0.42)) | add(box(0.035, 0.07, 0.5), at=[(0.155, 1.95, 0.42), (0.21, 1.95, 0.42), (0.265, 1.95, 0.42), (0.32, 1.95, 0.42), (0.375, 1.95, 0.42), (0.43, 1.95, 0.42), (0.485, 1.95, 0.42), (0.54, 1.95, 0.42), (0.595, 1.95, 0.42), (0.65, 1.95, 0.42), (0.705, 1.95, 0.42), (0.76, 1.95, 0.42), (0.815, 1.95, 0.42), (0.87, 1.95, 0.42), (0.925, 1.95, 0.42), (0.98, 1.95, 0.42), (1.035, 1.95, 0.42), (1.09, 1.95, 0.42), (1.145, 1.95, 0.42)])
+  | add(cyl(0.022, 1.12, axis=x, at=(0.6, 1.95, 0.2))) | add(cyl(0.022, 1.12, axis=x, at=(0.6, 1.95, 0.64)))
+  | add(box(0.03, 0.03, 0.2), at=[(0.16, 1.95, 0.1), (1.04, 1.95, 0.1)])
+  | add(cyl(0.018, 0.06, axis=x, at=(1.19, 1.95, 0.2)))
+  | mat("radiator_white", color=(0.93, 0.93, 0.92), metallic=0.2, roughness=0.35)
 
-# Floor lamp — Black pole with a warm linen shade
-lamp = cyl(0.02, 1.4, at=(-1.75, 1.65, 0.71)) | add(cyl(0.15, 0.02, segs=48, at=(-1.75, 1.65, 0.01))) | mat("steel", color=(0.12,0.12,0.13), metallic=1, roughness=0.3)
-lamp_shade = cone(0.2, 0.09, 0.28, at=(-1.75, 1.65, 1.52)) | shell(0.008, open_top=true) | mat("linen", color=(0.98,0.93,0.80), emissive=(1.0,0.82,0.55), double_sided=true)
+# Rug — Terracotta wool rug 2.6 × 1.8 m with a cream border and a diamond medallion
+rug = box(2.6, 1.8, 0.016, at=(-0.55, 0.35, 0.008)) | bevel(vertical, 0.12) | mat("wool_terracotta", color=(0.69, 0.4, 0.29), roughness=1)
+rug_border = box(2.36, 1.56, 0.005, at=(-0.55, 0.35, 0.018)) | cut(box(2.24, 1.44, 0.02, at=(-0.55, 0.35, 0.018)))
+  | mat("wool_cream", color=(0.93, 0.86, 0.72), roughness=1)
+rug_medallion = box(0.72, 0.72, 0.005) | cut(box(0.6, 0.6, 0.02)) | rot(0, 0, 45) | move(-0.55, 0.35, 0.018) | mat("wool_cream", color=(0.93, 0.86, 0.72), roughness=1)
+rug_medallion_center = box(0.2, 0.2, 0.005) | rot(0, 0, 45) | move(-0.55, 0.35, 0.018) | mat("wool_cream", color=(0.93, 0.86, 0.72), roughness=1)
+
+# Armchair — Deep teal armchair with rolled arms, loose cushions, a mustard pillow and walnut legs
+armchair = box(0.86, 0.78, 0.22, at=(0, 0, 0.29)) | bevel(all, 0.03)
+  | add(box(0.86, 0.18, 0.62, at=(0, 0.32, 0.67)) | bevel(all, 0.04))
+  | add(box(0.14, 0.78, 0.3, at=(-0.36, 0, 0.52)) | bevel(all, 0.03)) | add(box(0.14, 0.78, 0.3, at=(0.36, 0, 0.52)) | bevel(all, 0.03))
+  | add(cyl(0.075, 0.78, axis=y, at=(-0.36, 0, 0.66))) | add(cyl(0.075, 0.78, axis=y, at=(0.36, 0, 0.66)))
+   | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("velvet_teal", color=(0.13, 0.34, 0.38), roughness=0.95)
+armchair_seat = box(0.58, 0.62, 0.13, at=(0, -0.05, 0.46)) | bevel(all, 0.045) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("velvet_teal_light", color=(0.17, 0.41, 0.45), roughness=0.95)
+armchair_back = box(0.56, 0.14, 0.42, at=(0, 0.18, 0.76)) | bevel(all, 0.05) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("velvet_teal_light", color=(0.17, 0.41, 0.45), roughness=0.95)
+armchair_pillow = box(0.36, 0.11, 0.34) | subsurf(2) | rot(-14, 0, 10) | move(0.13, 0.06, 0.72) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("mustard", color=(0.86, 0.63, 0.2), roughness=0.9)
+armchair_leg1 = cone(0.028, 0.016, 0.19, at=(-0.37, -0.33, 0.095)) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("walnut", color=(0.36, 0.22, 0.12), roughness=0.45)
+armchair_leg2 = cone(0.028, 0.016, 0.19, at=(0.37, -0.33, 0.095)) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("walnut", color=(0.36, 0.22, 0.12), roughness=0.45)
+armchair_leg3 = cone(0.028, 0.016, 0.19, at=(-0.37, 0.33, 0.095)) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("walnut", color=(0.36, 0.22, 0.12), roughness=0.45)
+armchair_leg4 = cone(0.028, 0.016, 0.19, at=(0.37, 0.33, 0.095)) | rot(0, 0, -28) | move(-1.45, 1.0, 0.0205) | mat("walnut", color=(0.36, 0.22, 0.12), roughness=0.45)
+
+# Coffee table — Oval walnut coffee table with a lower shelf, two books and a mug of coffee
+table = cyl(0.5, 0.035, segs=64) | bevel(outer_rim, 0.012) | scale(1.3, 0.85, 1) | move(-0.45, 0.3, 0.439) | mat("walnut", color=(0.36, 0.22, 0.12), roughness=0.4)
+table_shelf = cyl(0.42, 0.018, segs=64) | scale(1.3, 0.85, 1) | move(-0.45, 0.3, 0.161) | mat("walnut", color=(0.36, 0.22, 0.12), roughness=0.4)
+table_leg1 = cone(0.024, 0.014, 0.4, at=(-0.87, 0.08, 0.221)) | mat("walnut_dark", color=(0.25, 0.15, 0.08), roughness=0.45)
+table_leg2 = cone(0.024, 0.014, 0.4, at=(-0.03, 0.08, 0.221)) | mat("walnut_dark", color=(0.25, 0.15, 0.08), roughness=0.45)
+table_leg3 = cone(0.024, 0.014, 0.4, at=(-0.87, 0.52, 0.221)) | mat("walnut_dark", color=(0.25, 0.15, 0.08), roughness=0.45)
+table_leg4 = cone(0.024, 0.014, 0.4, at=(-0.03, 0.52, 0.221)) | mat("walnut_dark", color=(0.25, 0.15, 0.08), roughness=0.45)
+table_book1 = box(0.3, 0.21, 0.03) | bevel(sharp, 0.004) | rot(0, 0, 14) | move(-0.63, 0.34, 0.471) | mat("cover_navy", color=(0.12, 0.2, 0.38), roughness=0.7)
+table_book2 = box(0.25, 0.18, 0.025) | bevel(sharp, 0.004) | rot(0, 0, -6) | move(-0.61, 0.33, 0.499) | mat("cover_ochre", color=(0.78, 0.55, 0.22), roughness=0.7)
+table_mug = pipe(0.04, 0.034, 0.09, segs=32) | add(cyl(0.04, 0.01, segs=32, at=(0, 0, -0.04))) | add(torus(0.026, 0.007) | rot(90, 0, 0) | move(0.05, 0, 0))
+  | move(-0.2, 0.22, 0.501) | mat("ceramic_cream", color=(0.95, 0.94, 0.9), roughness=0.3)
+table_coffee = cyl(0.034, 0.006, segs=32, at=(-0.2, 0.22, 0.531)) | mat("coffee", color=(0.23, 0.13, 0.07), roughness=0.2)
+
+# Bookshelf — Light oak bookshelf 1 × 0.34 × 1.95 m against the left wall: runs of books, a lying stack, a blue vase, rattan baskets, a small plant on top
+bookshelf = box(0.34, 1, 1.95, at=(-2.33, -1.2, 0.975)) | cut(box(0.36, 0.96, 1.87, at=(-2.3, -1.2, 0.995)))
+  | add(box(0.32, 0.97, 0.02), at=[(-2.32, -1.2, 0.44), (-2.32, -1.2, 0.84), (-2.32, -1.2, 1.24), (-2.32, -1.2, 1.59)])
+  | mat("oak_light", color=(0.8, 0.66, 0.48), roughness=0.5)
+bookshelf_basket1 = box(0.28, 0.42, 0.3, at=(-2.33, -1.44, 0.21)) | bevel(all, 0.02) | mat("rattan", color=(0.72, 0.55, 0.33), roughness=0.9)
+bookshelf_basket2 = box(0.28, 0.42, 0.3, at=(-2.33, -0.96, 0.21)) | bevel(all, 0.02) | mat("rattan", color=(0.72, 0.55, 0.33), roughness=0.9)
+bookshelf_books1 = box(0.181, 0.044, 0.216, at=(-2.389, -1.653, 0.558)) | add(box(0.226, 0.04, 0.251, at=(-2.367, -1.612, 0.576))) | add(box(0.218, 0.027, 0.282, at=(-2.371, -1.58, 0.591))) | add(box(0.198, 0.044, 0.225, at=(-2.381, -1.545, 0.562))) | add(box(0.219, 0.034, 0.214, at=(-2.37, -1.507, 0.557))) | mat("cover_ochre", color=(0.677, 0.586, 0.244), roughness=0.75)
+bookshelf_books2 = box(0.185, 0.039, 0.202, at=(-2.388, -1.472, 0.551)) | add(box(0.18, 0.041, 0.298, at=(-2.39, -1.433, 0.599))) | add(box(0.192, 0.028, 0.209, at=(-2.384, -1.399, 0.554))) | add(box(0.171, 0.027, 0.255, at=(-2.394, -1.373, 0.578))) | mat("cover_red", color=(0.68, 0.175, 0.158), roughness=0.75)
+bookshelf_books3 = box(0.214, 0.025, 0.208, at=(-2.373, -1.348, 0.554)) | add(box(0.172, 0.031, 0.296, at=(-2.394, -1.321, 0.598))) | add(box(0.184, 0.027, 0.245, at=(-2.388, -1.293, 0.573))) | add(box(0.208, 0.03, 0.209, at=(-2.376, -1.265, 0.554))) | add(box(0.222, 0.024, 0.203, at=(-2.369, -1.239, 0.551))) | add(box(0.191, 0.024, 0.22, at=(-2.384, -1.215, 0.56))) | mat("cover_teal", color=(0.159, 0.438, 0.437), roughness=0.75)
+bookshelf_books4 = box(0.229, 0.031, 0.284, at=(-2.365, -1.189, 0.592)) | add(box(0.219, 0.045, 0.292, at=(-2.37, -1.152, 0.596))) | add(box(0.172, 0.042, 0.295, at=(-2.394, -1.109, 0.598))) | add(box(0.203, 0.026, 0.235, at=(-2.378, -1.077, 0.568))) | mat("cover_rose", color=(0.732, 0.544, 0.533), roughness=0.75)
+bookshelf_books5 = box(0.212, 0.028, 0.239, at=(-2.374, -1.051, 0.569)) | add(box(0.22, 0.029, 0.309, at=(-2.37, -1.024, 0.605))) | add(box(0.224, 0.035, 0.234, at=(-2.368, -0.993, 0.567))) | add(box(0.187, 0.025, 0.298, at=(-2.386, -0.964, 0.599))) | add(box(0.221, 0.031, 0.2, at=(-2.37, -0.937, 0.55))) | mat("cover_ochre", color=(0.839, 0.564, 0.242), roughness=0.75)
+bookshelf_books6 = box(0.228, 0.039, 0.287, at=(-2.366, -0.903, 0.594)) | add(box(0.225, 0.027, 0.243, at=(-2.368, -0.871, 0.572))) | add(box(0.183, 0.025, 0.307, at=(-2.388, -0.846, 0.604))) | add(box(0.216, 0.04, 0.203, at=(-2.372, -0.815, 0.552))) | add(box(0.216, 0.044, 0.271, at=(-2.372, -0.773, 0.586))) | mat("cover_green", color=(0.219, 0.396, 0.242), roughness=0.75)
+bookshelf_books7 = box(0.192, 0.041, 0.265, at=(-2.384, -1.655, 0.982)) | add(box(0.192, 0.039, 0.305, at=(-2.384, -1.616, 1.002))) | add(box(0.179, 0.029, 0.261, at=(-2.39, -1.583, 0.98))) | add(box(0.212, 0.027, 0.267, at=(-2.374, -1.556, 0.983))) | add(box(0.218, 0.028, 0.218, at=(-2.371, -1.53, 0.959))) | mat("cover_black", color=(0.112, 0.096, 0.116), roughness=0.75)
+bookshelf_books8 = box(0.188, 0.024, 0.301, at=(-2.386, -1.505, 1)) | add(box(0.188, 0.042, 0.211, at=(-2.386, -1.473, 0.956))) | add(box(0.207, 0.031, 0.306, at=(-2.377, -1.437, 1.003))) | add(box(0.213, 0.028, 0.307, at=(-2.373, -1.408, 1.004))) | mat("cover_rose", color=(0.814, 0.554, 0.532), roughness=0.75)
+bookshelf_books9 = box(0.174, 0.043, 0.257, at=(-2.393, -1.374, 0.979)) | add(box(0.23, 0.036, 0.264, at=(-2.365, -1.335, 0.982))) | add(box(0.183, 0.032, 0.31, at=(-2.388, -1.302, 1.005))) | add(box(0.21, 0.035, 0.271, at=(-2.375, -1.27, 0.985))) | add(box(0.191, 0.029, 0.246, at=(-2.384, -1.239, 0.973))) | mat("cover_teal", color=(0.151, 0.415, 0.514), roughness=0.75)
+bookshelf_books10 = box(0.218, 0.039, 0.304, at=(-2.371, -1.206, 1.002)) | add(box(0.204, 0.029, 0.29, at=(-2.378, -1.173, 0.995))) | add(box(0.213, 0.027, 0.264, at=(-2.374, -1.147, 0.982))) | add(box(0.218, 0.042, 0.223, at=(-2.371, -1.113, 0.962))) | add(box(0.218, 0.037, 0.252, at=(-2.371, -1.075, 0.976))) | add(box(0.191, 0.039, 0.292, at=(-2.384, -1.038, 0.996))) | mat("cover_red", color=(0.69, 0.18, 0.163), roughness=0.75)
+bookshelf_stack = box(0.22, 0.2, 0.035, at=(-2.36, -0.86, 0.867)) | add(box(0.205, 0.18, 0.035, at=(-2.36, -0.86, 0.902))) | add(box(0.19, 0.16, 0.035, at=(-2.36, -0.86, 0.936))) | mat("cover_mixed", color=(0.45, 0.32, 0.5), roughness=0.75)
+bookshelf_books11 = box(0.214, 0.024, 0.214, at=(-2.373, -1.664, 1.357)) | add(box(0.212, 0.028, 0.236, at=(-2.374, -1.639, 1.368))) | add(box(0.225, 0.037, 0.264, at=(-2.367, -1.607, 1.382))) | add(box(0.225, 0.038, 0.209, at=(-2.368, -1.57, 1.355))) | mat("cover_teal", color=(0.154, 0.396, 0.403), roughness=0.75)
+bookshelf_books12 = box(0.219, 0.04, 0.277, at=(-2.37, -1.532, 1.389)) | add(box(0.17, 0.042, 0.264, at=(-2.395, -1.492, 1.382))) | add(box(0.177, 0.032, 0.3, at=(-2.391, -1.456, 1.4))) | add(box(0.219, 0.039, 0.278, at=(-2.371, -1.421, 1.389))) | mat("cover_navy", color=(0.112, 0.23, 0.344), roughness=0.75)
+bookshelf_books13 = box(0.2, 0.04, 0.292, at=(-2.38, -1.383, 1.396)) | add(box(0.175, 0.023, 0.3, at=(-2.393, -1.352, 1.4))) | add(box(0.213, 0.044, 0.228, at=(-2.373, -1.319, 1.364))) | add(box(0.208, 0.03, 0.235, at=(-2.376, -1.283, 1.368))) | add(box(0.199, 0.044, 0.264, at=(-2.381, -1.247, 1.382))) | mat("cover_green", color=(0.202, 0.345, 0.252), roughness=0.75)
+bookshelf_books14 = box(0.188, 0.024, 0.291, at=(-2.386, -1.215, 1.396)) | add(box(0.223, 0.043, 0.243, at=(-2.369, -1.182, 1.372))) | add(box(0.207, 0.04, 0.273, at=(-2.376, -1.142, 1.386))) | add(box(0.219, 0.03, 0.279, at=(-2.371, -1.108, 1.389))) | add(box(0.2, 0.028, 0.215, at=(-2.38, -1.08, 1.357))) | add(box(0.186, 0.041, 0.27, at=(-2.387, -1.046, 1.385))) | mat("cover_navy", color=(0.103, 0.22, 0.326), roughness=0.75)
+bookshelf_books15 = box(0.173, 0.03, 0.275, at=(-2.393, -1.012, 1.388)) | add(box(0.21, 0.025, 0.23, at=(-2.375, -0.985, 1.365))) | add(box(0.225, 0.028, 0.286, at=(-2.367, -0.96, 1.393))) | mat("cover_green", color=(0.196, 0.32, 0.271), roughness=0.75)
+bookshelf_books16 = box(0.201, 0.042, 0.296, at=(-2.38, -0.926, 1.398)) | add(box(0.184, 0.045, 0.205, at=(-2.388, -0.884, 1.353))) | add(box(0.229, 0.039, 0.256, at=(-2.365, -0.843, 1.378))) | add(box(0.186, 0.026, 0.271, at=(-2.387, -0.812, 1.385))) | add(box(0.178, 0.025, 0.3, at=(-2.391, -0.787, 1.4))) | add(box(0.188, 0.033, 0.235, at=(-2.386, -0.759, 1.368))) | mat("cover_red", color=(0.611, 0.175, 0.167), roughness=0.75)
+bookshelf_books17 = box(0.218, 0.027, 0.231, at=(-2.371, -1.662, 1.716)) | add(box(0.207, 0.041, 0.221, at=(-2.376, -1.629, 1.71))) | add(box(0.177, 0.043, 0.269, at=(-2.391, -1.587, 1.735))) | mat("cover_teal", color=(0.151, 0.396, 0.511), roughness=0.75)
+bookshelf_books18 = box(0.22, 0.028, 0.211, at=(-2.37, -1.553, 1.705)) | add(box(0.175, 0.028, 0.273, at=(-2.392, -1.526, 1.736))) | add(box(0.173, 0.036, 0.279, at=(-2.393, -1.495, 1.739))) | add(box(0.185, 0.028, 0.274, at=(-2.388, -1.464, 1.737))) | mat("cover_teal", color=(0.146, 0.449, 0.441), roughness=0.75)
+bookshelf_books19 = box(0.23, 0.024, 0.23, at=(-2.365, -1.439, 1.715)) | add(box(0.183, 0.044, 0.207, at=(-2.389, -1.406, 1.704))) | add(box(0.181, 0.041, 0.255, at=(-2.39, -1.365, 1.727))) | mat("cover_red", color=(0.545, 0.157, 0.134), roughness=0.75)
+bookshelf_books20 = box(0.205, 0.039, 0.219, at=(-2.377, -1.326, 1.71)) | add(box(0.21, 0.026, 0.27, at=(-2.375, -1.294, 1.735))) | add(box(0.199, 0.041, 0.231, at=(-2.381, -1.261, 1.715))) | add(box(0.212, 0.033, 0.257, at=(-2.374, -1.225, 1.728))) | mat("cover_black", color=(0.087, 0.105, 0.107), roughness=0.75)
+bookshelf_vase = revolve([(0, 0), (0.06, 0), (0.085, 0.08), (0.07, 0.17), (0.035, 0.21), (0.04, 0.24), (0.032, 0.24), (0.026, 0.21), (0.06, 0.17), (0.075, 0.08), (0.05, 0.01), (0, 0.01)], segs=40) | move(-2.32, -0.9, 1.6)
+  | mat("ceramic_blue", color=(0.33, 0.47, 0.62), roughness=0.25)
+bookshelf_plant = revolve([(0, 0), (0.07, 0), (0.08, 0.1), (0.072, 0.1), (0.064, 0.008), (0, 0.008)], segs=32) | move(-2.32, -1.2, 1.93) | mat("terracotta", color=(0.75, 0.4, 0.26), roughness=0.8)
+bookshelf_plant_leaves = sphere(0.1, segs=24) | scale(1.2, 1.2, 0.8) | move(-2.32, -1.2, 2.06) | mat("leaf_dark", color=(0.18, 0.38, 0.2), roughness=0.7)
+
+# Arc floor lamp — Marble base, black arc arm, brass dome shade with a warm bulb above the armchair
+lamp = cyl(0.16, 0.04, segs=48, at=(-2.15, 1.7, 0.02)) | bevel(top_rim, 0.008) | mat("marble", color=(0.92, 0.91, 0.88), roughness=0.2)
+lamp_arm = tube(bezier([(-2.15, 1.7, 0.03), (-2.22, 1.62, 1.7), (-1.9, 1.3, 2.12), (-1.35, 1, 1.85)], segs=40), r=0.012) | mat("black_steel", color=(0.08, 0.08, 0.09), metallic=0.8, roughness=0.35)
+lamp_shade = revolve([(0, 0.2), (0.08, 0.19), (0.15, 0.13), (0.2, 0), (0.19, 0), (0.14, 0.125), (0.075, 0.18), (0, 0.19)], segs=48) | move(-1.35, 1.0, 1.65)
+  | mat("brass", color=(0.8, 0.62, 0.33), metallic=1, roughness=0.3)
+lamp_bulb = sphere(0.045) | move(-1.35, 1.0, 1.7) | mat("bulb", color=(1, 0.93, 0.8), emissive=(1, 0.82, 0.55))
+
+# Fiddle-leaf fig — Fiddle-leaf fig in a white ceramic pot in the corner right of the window, 1.85 m tall
+plant = revolve([(0, 0), (0.17, 0), (0.2, 0.4), (0.185, 0.4), (0.155, 0.02), (0, 0.02)], segs=48) | move(1.95, 1.45, 0)
+  | mat("ceramic_white", color=(0.93, 0.92, 0.89), roughness=0.5)
+plant_soil = cyl(0.175, 0.02, segs=48, at=(1.95, 1.45, 0.37)) | mat("soil", color=(0.22, 0.15, 0.1), roughness=1)
+plant_trunk = tube(bezier([(1.95, 1.45, 0.36), (1.97, 1.44, 0.8), (1.92, 1.47, 1.2), (1.95, 1.45, 1.72)], segs=24), r=0.018) | mat("bark", color=(0.38, 0.27, 0.18), roughness=0.9)
+plant_leaf1 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -28.374, 0) | rot(0, 0, 0) | move(2.05, 1.45, 0.78) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf2 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -26.54, 0) | rot(0, 0, 137.5) | move(1.876, 1.518, 0.815) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf3 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -19.252, 0) | rot(0, 0, 275) | move(1.959, 1.35, 0.85) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf4 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -35.792, 0) | rot(0, 0, 52.5) | move(2.011, 1.529, 0.886) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf5 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -18.005, 0) | rot(0, 0, 190) | move(1.852, 1.433, 0.921) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf6 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -37.433, 0) | rot(0, 0, 327.5) | move(2.034, 1.396, 0.956) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf7 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -24.016, 0) | rot(0, 0, 105) | move(1.924, 1.547, 0.991) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf8 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -19.798, 0) | rot(0, 0, 242.5) | move(1.904, 1.361, 1.026) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf9 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -28.61, 0) | rot(0, 0, 20) | move(2.044, 1.484, 1.061) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf10 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -26.362, 0) | rot(0, 0, 157.5) | move(1.858, 1.488, 1.097) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf11 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -37.457, 0) | rot(0, 0, 295) | move(1.992, 1.359, 1.132) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf12 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -28.352, 0) | rot(0, 0, 72.5) | move(1.98, 1.545, 1.167) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf13 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -22.392, 0) | rot(0, 0, 210) | move(1.863, 1.4, 1.202) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf14 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -36.532, 0) | rot(0, 0, 347.5) | move(2.048, 1.428, 1.237) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf15 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -25.892, 0) | rot(0, 0, 125) | move(1.893, 1.532, 1.273) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf16 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -20.107, 0) | rot(0, 0, 262.5) | move(1.937, 1.351, 1.308) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf17 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -30.994, 0) | rot(0, 0, 40) | move(2.027, 1.514, 1.343) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf18 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -31.527, 0) | rot(0, 0, 177.5) | move(1.85, 1.454, 1.378) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf19 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -32.568, 0) | rot(0, 0, 315) | move(2.021, 1.379, 1.413) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf20 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -31.625, 0) | rot(0, 0, 92.5) | move(1.946, 1.55, 1.449) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf21 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -22.967, 0) | rot(0, 0, 230) | move(1.886, 1.373, 1.484) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf22 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -39.048, 0) | rot(0, 0, 7.5) | move(2.049, 1.463, 1.519) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf23 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -21.554, 0) | rot(0, 0, 145) | move(1.868, 1.507, 1.554) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf24 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -31.098, 0) | rot(0, 0, 282.5) | move(1.972, 1.352, 1.589) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf25 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -19.807, 0) | rot(0, 0, 60) | move(2, 1.537, 1.624) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf26 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -38.836, 0) | rot(0, 0, 197.5) | move(1.855, 1.42, 1.66) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf27 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -37.051, 0) | rot(0, 0, 335) | move(2.041, 1.408, 1.695) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+plant_leaf28 = sphere(0.13, segs=16) | scale(1, 0.55, 0.07) | rot(0, -33.405, 0) | rot(0, 0, 112.5) | move(1.912, 1.542, 1.73) | mat("leaf", color=(0.2, 0.42, 0.18), roughness=0.55)
+
+# Painting — Abstract painting 0.9 × 0.65 m in a black frame on the left wall
+art = box(0.03, 0.9, 0.65, at=(-2.485, 0.55, 1.6)) | cut(box(0.1, 0.8, 0.55, at=(-2.485, 0.55, 1.6))) | mat("frame_black", color=(0.08, 0.08, 0.08), roughness=0.4)
+art_canvas = box(0.01, 0.8, 0.55, at=(-2.493, 0.55, 1.6)) | mat("canvas", color=(0.94, 0.91, 0.84), roughness=0.9)
+art_sun = cyl(0.13, 0.004, axis=x, segs=48, at=(-2.486, 0.38, 1.68)) | mat("paint_terracotta", color=(0.8, 0.42, 0.28), roughness=0.8)
+art_block = box(0.004, 0.22, 0.32, at=(-2.486, 0.7, 1.55)) | mat("paint_navy", color=(0.14, 0.22, 0.4), roughness=0.8)
+art_line = box(0.004, 0.56, 0.018, at=(-2.486, 0.55, 1.42)) | mat("paint_mustard", color=(0.86, 0.63, 0.2), roughness=0.8)
+
+# Wall clock — Round black wall clock with a cream face showing ten past ten
+clock = cyl(0.15, 0.03, axis=y, segs=64, at=(-0.95, 1.985, 2.1)) | bevel(outer_rim, 0.006) | mat("frame_black", color=(0.08, 0.08, 0.08), roughness=0.4)
+clock_face = cyl(0.135, 0.004, axis=y, segs=64, at=(-0.95, 1.968, 2.1)) | mat("clock_face", color=(0.96, 0.94, 0.88), roughness=0.6)
+clock_hands = box(0.008, 0.004, 0.075, at=(0, 0, 0.03)) | rot(0, -60, 0) | add(box(0.006, 0.004, 0.11, at=(0, 0, 0.05)) | rot(0, 60, 0)) | add(cyl(0.01, 0.006, axis=y))
+  | move(-0.95, 1.963, 2.1) | mat("frame_black", color=(0.08, 0.08, 0.08), roughness=0.4)
+
+# Blanket basket — Round rattan basket with woven rings, rope handles and two rolled blankets, beside the armchair
+basket = pipe(0.2, 0.188, 0.32, segs=40, at=(-0.62, 1.55, 0.16)) | add(cyl(0.2, 0.015, segs=40, at=(-0.62, 1.55, 0.008)))
+  | add(torus(0.2, 0.006), at=[(-0.62, 1.55, 0.06), (-0.62, 1.55, 0.12), (-0.62, 1.55, 0.18), (-0.62, 1.55, 0.24), (-0.62, 1.55, 0.3)])
+  | add(torus(0.04, 0.009) | rot(90, 0, 0), at=[(-0.82, 1.55, 0.29), (-0.42, 1.55, 0.29)])
+  | mat("rattan", color=(0.72, 0.55, 0.33), roughness=0.9)
+basket_blanket1 = cyl(0.075, 0.46, segs=24) | bevel(top_rim, 0.03) | rot(22, 0, 0) | move(-0.68, 1.53, 0.4) | mat("knit_cream", color=(0.9, 0.85, 0.75), roughness=1)
+basket_blanket2 = cyl(0.07, 0.42, segs=24) | bevel(top_rim, 0.03) | rot(-18, 12, 0) | move(-0.54, 1.59, 0.38) | mat("knit_sage", color=(0.52, 0.6, 0.5), roughness=1)
+
+# Cat — Ginger cat curled up asleep on the rug
+cat = sphere(0.16, segs=32) | scale(1.25, 0.85, 0.6) | move(0.15, -0.1, 0.113)
+  | add(sphere(0.085, segs=24) | scale(1, 1, 0.85) | move(0.32, -0.15, 0.117))
+  | add(cone(0.03, 0.003, 0.06), at=[(0.34, -0.19, 0.197), (0.36, -0.1, 0.197)])
+  | add(tube(bezier([(-0.02, -0.08, 0.067), (-0.07, -0.28, 0.042), (0.2, -0.32, 0.042), (0.27, -0.23, 0.047)], segs=24), r=0.022))
+  | mat("fur_ginger", color=(0.85, 0.52, 0.25), roughness=0.95)
