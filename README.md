@@ -1,6 +1,10 @@
+<img src="studio/site/logo.svg" width="96" alt="Place2Mesh logo: an isometric cube whose top face is text, left face a triangle mesh and right face a play button, with a speech-bubble tail" />
+
 # Place2Mesh
 
 **Describe a place. Receive a 3D.** Then put people in it and film them.
+
+The logo is the whole pipeline in one cube: words on top, a mesh on the side, a video on the other side, and a speech-bubble tail, because it all starts with a sentence.
 
 > A room is a description that stopped arguing with itself. A video is the same room after someone has agreed to walk through it.
 

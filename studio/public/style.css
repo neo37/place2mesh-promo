@@ -27,6 +27,7 @@ pre { background: var(--bg); border: 1px solid var(--line); border-radius: var(-
 #app { display: flex; flex-direction: column; height: 100dvh; }
 header { display: flex; gap: 6px; align-items: center; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 header select { max-width: 40vw; }
+header .logo { display: block; flex: none; margin-right: 2px; }
 .spacer { flex: 1; }
 #queue-status { font-size: 12.5px; }
 #queue-status.busy::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-right: 6px; animation: pulse 1s infinite; }
