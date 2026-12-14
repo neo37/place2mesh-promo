@@ -64,6 +64,24 @@ const T = {
     'access.btn': 'Написать нам',
     'mcp.p': 'Студия — это ещё и удалённый MCP-сервер: Claude Code и другие MCP-клиенты получают те же сцены и инструменты, что и веб-интерфейс, а каждое изменение сразу появляется в браузере.',
     'footer': 'Place2Mesh · <a href="mailto:hexneo36@gmail.com?subject=Place2Mesh">hexneo36@gmail.com</a><br />Код открыт: <a href="https://github.com/neo37/place2mesh-promo">github.com/neo37/place2mesh-promo</a> (GPL-3.0-or-later), построен на движке <a href="https://github.com/wrong-nebula/sculta">Sculta</a> от wrong-nebula.',
+    'nav.ship': 'Звездолёт',
+    'ship.h2': 'Звездолёт, собранный из текста',
+    'ship.lead': 'Целый корабль в одной сцене Sculta: мостик со штурвальным пультом, зал совещаний, медотсек, каюты экипажа, столовая, ангар с шаттлом, реакторный зал и три маршевых двигателя. Крыши нет, поэтому камера облетает корпус и заглядывает в каждое помещение.',
+    'ship.loading': 'Загружаем корабль…',
+    'ship.play': 'Экскурсия',
+    'ship.pause': 'Пауза',
+    'ship.s.exterior': 'Снаружи',
+    'ship.s.bridge': 'Мостик',
+    'ship.s.briefing': 'Зал совещаний',
+    'ship.s.medbay': 'Медотсек',
+    'ship.s.corridor': 'Коридор',
+    'ship.s.quarters': 'Каюты',
+    'ship.s.mess': 'Столовая',
+    'ship.s.hangar': 'Ангар',
+    'ship.s.reactor': 'Реактор',
+    'ship.s.engines': 'Двигатели',
+    'ship.hint': 'Экскурсия идёт сама · тяните, чтобы осмотреться · щёлкните помещение, чтобы перелететь туда',
+    'ship.caption': '174 именованные части, 56 м от носа до сопел, около 1 МБ GLB. Сцену пишет небольшой генератор <a href="https://github.com/neo37/place2mesh-promo/tree/main/studio/site/demo/starship">site/demo/starship</a>, а проверяет линтер Sculta: ни одна деталь не проходит сквозь другую. Космос, планета и луна — панорама, нарисованная в браузере; свечение — проход bloom в three.js.',
   },
 
   de: {
@@ -127,6 +145,24 @@ const T = {
     'access.btn': 'Schreib uns',
     'mcp.p': 'Das Studio ist auch ein MCP-Server: Claude Code und andere MCP-Clients bekommen dieselben Szenen und Werkzeuge wie die Weboberfläche, und jede Änderung erscheint sofort im Browser.',
     'footer': 'Place2Mesh · <a href="mailto:hexneo36@gmail.com?subject=Place2Mesh">hexneo36@gmail.com</a><br />Der Code ist offen: <a href="https://github.com/neo37/place2mesh-promo">github.com/neo37/place2mesh-promo</a> (GPL-3.0-or-later), gebaut auf der <a href="https://github.com/wrong-nebula/sculta">Sculta</a>-Engine von wrong-nebula.',
+    'nav.ship': 'Raumschiff',
+    'ship.h2': 'Ein Raumschiff, gebaut aus Text',
+    'ship.lead': 'Ein ganzes Schiff in einer Sculta-Szene: eine Brücke mit Steuerpult, ein Besprechungsraum, eine Krankenstation, Mannschaftsquartiere, eine Messe, ein Hangar mit Shuttle, ein Reaktorraum und drei Haupttriebwerke. Das Dach ist weggeschnitten, also umfliegt die Kamera den Rumpf und taucht in jeden Raum ein.',
+    'ship.loading': 'Schiff wird geladen…',
+    'ship.play': 'Rundflug',
+    'ship.pause': 'Pause',
+    'ship.s.exterior': 'Außen',
+    'ship.s.bridge': 'Brücke',
+    'ship.s.briefing': 'Besprechungsraum',
+    'ship.s.medbay': 'Krankenstation',
+    'ship.s.corridor': 'Korridor',
+    'ship.s.quarters': 'Quartiere',
+    'ship.s.mess': 'Messe',
+    'ship.s.hangar': 'Hangar',
+    'ship.s.reactor': 'Reaktor',
+    'ship.s.engines': 'Triebwerke',
+    'ship.hint': 'Der Rundflug läuft von selbst · ziehen zum Umsehen · Raum anklicken, um hinzufliegen',
+    'ship.caption': '174 benannte Teile, 56 m von der Nase bis zu den Düsen, rund 1 MB GLB. Die Szene schreibt ein kleiner Generator, <a href="https://github.com/neo37/place2mesh-promo/tree/main/studio/site/demo/starship">site/demo/starship</a>, geprüft vom Sculta-Lint: kein Teil durchdringt ein anderes. Weltraum, Planet und Mond sind ein im Browser gemaltes Panorama; das Leuchten ist ein Bloom-Pass in three.js.',
   },
 };
 
@@ -152,6 +188,7 @@ function apply(lang) {
   document.title = dict.title || englishTitle;
   document.documentElement.lang = lang;
   for (const b of document.querySelectorAll('[data-lang]')) b.classList.toggle('on', b.dataset.lang === lang);
+  document.dispatchEvent(new Event('langchange'));
 }
 window.i18nText = (key) => (key === 'demo.badglb' ? T[current]?.[key] || englishBadGlb : T[current]?.[key]);
 
