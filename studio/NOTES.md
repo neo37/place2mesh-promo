@@ -11,10 +11,12 @@ State as of 2026-12-14.
 | Web UI: scenes, object list, code editor, undo, reorder, upload, export | tested (headless Chrome, desktop and mobile) |
 | Building objects from code (`set_object_code`, `PUT .../code`) | tested |
 | Upload GLB/OBJ/STL, export GLB/OBJ/STL/3MF/STEP/.sculta, signed links | tested |
-| Remote MCP (15 tools) over Streamable HTTP | tested with raw JSON-RPC |
+| Remote MCP (22 tools) over Streamable HTTP | tested with raw JSON-RPC |
+| Video: mannequin, auto script, validation, preview, recording H.264/VP9 | tested in headless Chrome: 264 frames of 1280×720 in 4–6 s, frames checked with ffmpeg |
 | Worker thread + timeout for Sculta | tested: a 60 s+ boolean fails one object, the server keeps answering |
 | Docker image, `./data` ownership via su-exec | tested |
-| **Chat planner, LLM generation, "Improve scene"** | **not tested yet**: needs `ANTHROPIC_API_KEY` |
+| **Chat planner, LLM generation, "Improve scene", model-written video scripts** | **not tested yet**: needs `ANTHROPIC_API_KEY` |
+| Real third-party characters (Mixamo, RPM) | not tested yet: waiting for a file |
 
 First thing to do on a server with a key: create a scene, send one chat message, check that objects appear one by one and that `GET /api/status` shows token usage.
 
@@ -44,6 +46,15 @@ git worktree remove /tmp/pages
 
 **Commits** in this repo are in English, with a one-line ironic epigraph and then dense facts.
 
+## Video gotchas
+
+- glTF axes vs Sculta: a Sculta point `(x, y, z)` is `(x, z, -y)` in three.js. Yaw in scripts is degrees from +X counter-clockwise.
+- Measure a skinned character only after `skeleton.pose(); skeleton.update()`: before the first update the bone matrices are empty and the bounding box collapses.
+- When removing root motion, take the dot product *before* overwriting the vector (a bug here lifted the character 1 m into the air).
+- Recording reads pixels with `gl.readPixels` right after `render` into a 2D canvas that the encoder reads. `drawImage` of a WebGL canvas may return the last *displayed* frame, so the video freezes. The encoder reading the WebGL canvas directly could also stall.
+- On WebGL context loss the recorder stops and retries once with `hardwareAcceleration: 'prefer-software'`.
+- Headless Chrome tests: never take a puppeteer screenshot during a recording, because it knocks out the WebGL context. Wait on `load`, not `networkidle0` (SSE never goes idle).
+
 ## Sculta 0.4.6 gotchas
 
 - `rot()` pivots around the **world origin**. Build an object at the origin, then `| rot(...) | move(...)`.
@@ -68,3 +79,6 @@ git worktree remove /tmp/pages
 - Per-object "variants": generate 2–3 options in the queue and pick one in the UI.
 - Persist the queue across restarts (now interrupted jobs are marked as errors).
 - English UI toggle (the UI is Russian).
+- Server-side video rendering for MCP without a browser: headless Chromium with the same page (`?debug` exposes `record()`), then ffmpeg.
+- Sound: a music track or TTS lines in the script, muxed by Mediabunny.
+- Retargeting clips between different skeletons (SkeletonUtils.retargetClip).

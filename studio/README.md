@@ -14,6 +14,7 @@ A self-hosted web studio that turns text into 3D scenes for three.js, built on t
 - **Objects.** Change one in words, edit its code by hand, undo, regenerate, reorder or delete it. Clicking the model in the viewer selects its object.
 - **Bring your own mesh.** Upload GLB / OBJ / STL with a button or drag and drop it onto the viewer. You can then move, scale and recolor it from the chat.
 - **Export.** The whole scene or any single object as GLB (for three.js), OBJ, STL, 3MF, STEP or `.sculta` source.
+- **Video with characters.** Add a rigged GLB character or the built-in mannequin, get a shot script from the model, from **Auto** or from the JSON editor, preview it on a timeline, and record MP4/WebM in the browser. Details below.
 - **MCP.** The same scenes and operations over remote MCP, for example from Claude Code.
 - Password login, everything in Docker.
 
@@ -67,8 +68,24 @@ claude mcp add --transport http sculta-studio https://3d.example.com/mcp \
 | `export` | signed download link (24 h); small files are embedded in the reply |
 | `render` | PNG preview of the scene or one object |
 | `queue_status`, `sculta_spec` | queue state, language reference |
+| `get_video` | characters with clips, the script and its format, recorded videos with links |
+| `add_character`, `remove_character` | rigged GLB from a URL or base64, or `builtin: "mannequin"` |
+| `set_video_script`, `auto_video_script`, `generate_video_script` | script: your JSON, built automatically, or written by the server model |
+| `delete_video` | remove a recorded file |
 
 Changes made over MCP show up in the web UI immediately, and the other way round.
+
+## Video
+
+Tab **Видео**, three steps:
+
+1. **Characters.** Upload a `.glb` with a skeleton and animation clips, or press **＋ Манекен**. The clip buttons preview a motion on the character. The first character gets an automatic script, so something moves right away.
+2. **Script.** Describe the video in a sentence and press **✨ Написать сценарий**, or use **⚙ Авто** (no model needed), or edit the JSON. The beat list under the buttons shows who does what and when; click a row to jump there. **↶** returns the previous script.
+3. **Recording.** Choose a size (as in the script, 720p, 1080p, vertical, square), fps and quality, then press **⏺ Записать**. Frames are rendered one by one at a fixed time step, so slow hardware makes recording slower, not choppier. The progress window shows the frames being recorded. The file is encoded with WebCodecs (H.264 in MP4, or VP9 in WebM) and saved in the scene.
+
+The player under the viewer has play/pause (Space), a scrubber, and a camera toggle: the script camera with a dashed frame showing the crop, or a free orbit camera.
+
+The script format is returned by `GET /api/video/spec` and by the MCP tool `get_video`. Coordinates are the scene's: Z up, meters. Characters are placed by their feet and scaled to their own height. A clip in a glTF file has to be named; Mixamo exports often call every clip `mixamo.com`, so rename them in Blender if you have several.
 
 ## How it works
 
@@ -79,7 +96,9 @@ src/llm.js      planner (chat → objects) and per-object code generator
 src/engine.js   Sculta WASM: validate an object on top of the scene, build, export
 src/store.js    storage in data/scenes/<id>/
 src/mcp.js      MCP server (Streamable HTTP, stateless)
-public/         three.js UI
+src/video.js    characters, video scripts (validation, auto script, LLM), recorded files
+src/mannequin.js  built-in rigged mannequin, generated as glTF in code
+public/         three.js UI; public/video.js is the video tab, public/timeline.js evaluates scripts
 ```
 
 Each object is a snippet of Sculta-Pipe code whose part names start with the object's key (`sofa`, `sofa_legs`). This keeps objects from colliding and lets the viewer highlight them by GLB node name. The scene is rebuilt from all snippets after every change, which takes milliseconds. Token spend is reported at `GET /api/status`.
