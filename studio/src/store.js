@@ -71,6 +71,20 @@ export function saveAsset(id, name, bytes) {
   fs.mkdirSync(path.join(dir(id), 'assets'), { recursive: true });
   writeAtomic(path.join(dir(id), 'assets', path.basename(name)), bytes);
 }
+// Character models and recorded videos live next to the scene: scenes/<id>/<sub>/<name>.
+const SUBDIRS = ['characters', 'videos'];
+export function filePath(id, sub, name) {
+  if (!SUBDIRS.includes(sub)) throw new Error('bad dir');
+  return path.join(dir(id), sub, path.basename(name));
+}
+export function saveFile(id, sub, name, bytes) {
+  const f = filePath(id, sub, name);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  writeAtomic(f, bytes);
+  return f;
+}
+export const removeFile = (id, sub, name) => fs.rmSync(filePath(id, sub, name), { force: true });
+
 export const readAsset = (id, name) => fs.readFileSync(path.join(dir(id), 'assets', path.basename(name)));
 export const removeAsset = (id, name) => fs.rmSync(path.join(dir(id), 'assets', path.basename(name)), { force: true });
 

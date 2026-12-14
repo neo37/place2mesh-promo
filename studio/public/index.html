@@ -51,12 +51,30 @@
         </div>
         <div id="empty-hint" class="muted" hidden>Опишите сцену в чате — объекты появятся здесь по одному.</div>
         <div id="drop-hint" hidden>Отпустите файл, чтобы загрузить объект</div>
+        <div id="frame-guide" hidden></div>
+        <div id="player" hidden>
+          <button id="pl-play" title="Пуск / пауза (пробел)">▶</button>
+          <input id="pl-seek" type="range" min="0" max="1000" value="0" title="Перемотка" />
+          <span id="pl-time">0:00.0 / 0:00.0</span>
+          <button id="pl-cam" class="on" title="Камера сценария">🎥</button>
+          <button id="pl-rec" class="rec" title="Записать видео">⏺ Записать</button>
+        </div>
+        <div id="rec-overlay" hidden>
+          <div class="rec-box">
+            <div><span class="rec-dot"></span> Идёт запись — рендер в этом браузере</div>
+            <canvas id="rec-preview" width="240" height="135"></canvas>
+            <div class="rec-track"><div id="rec-bar"></div></div>
+            <div id="rec-label" class="small muted"></div>
+            <button id="rec-cancel">Отменить</button>
+          </div>
+        </div>
       </section>
 
       <aside id="panel">
         <nav id="tabs">
           <button data-tab="chat" class="active">Чат</button>
           <button data-tab="objects">Объекты <span id="obj-count"></span></button>
+          <button data-tab="video">Видео</button>
         </nav>
 
         <div id="tab-chat" class="tab active">
@@ -69,6 +87,60 @@
 
         <div id="tab-objects" class="tab">
           <div id="objects"></div>
+        </div>
+
+        <div id="tab-video" class="tab">
+          <div class="vscroll">
+            <section class="vsec">
+              <h4><span class="step">1</span> Персонажи <span id="char-count" class="muted"></span></h4>
+              <div id="characters"></div>
+              <div class="btns">
+                <button id="char-upload" title="glTF binary со скелетом и анимациями">⤒ Загрузить GLB</button>
+                <button id="char-mannequin" title="Встроенный риггованный манекен: Idle, Walk, Run, Wave, Sit, Dance">＋ Манекен</button>
+                <input id="char-file" type="file" accept=".glb" hidden />
+              </div>
+              <p class="muted small">Подойдёт GLB со скелетом и движениями (Mixamo, Blender, Ready Player Me…). Кнопки движений — предпросмотр.</p>
+            </section>
+
+            <section class="vsec">
+              <h4><span class="step">2</span> Сценарий <span id="script-source" class="badge" hidden></span></h4>
+              <textarea id="script-prompt" rows="3" placeholder="Например: манекен входит, подходит к окну и машет в камеру; камера плавно объезжает его. Ctrl+Enter — написать."></textarea>
+              <div class="btns">
+                <button id="script-gen" class="primary">✨ Написать сценарий</button>
+                <button id="script-auto" title="Построить сценарий без модели">⚙ Авто</button>
+                <button id="script-edit" title="JSON сценария">{ } Редактор</button>
+                <button id="script-undo" title="Вернуть предыдущий сценарий">↶</button>
+              </div>
+              <div id="script-warn" class="small"></div>
+              <div id="beats"></div>
+            </section>
+
+            <section class="vsec">
+              <h4><span class="step">3</span> Запись</h4>
+              <div class="btns">
+                <select id="rec-size" title="Разрешение">
+                  <option value="script">как в сценарии</option>
+                  <option value="1280x720">1280×720</option>
+                  <option value="1920x1080">1920×1080</option>
+                  <option value="1080x1920">1080×1920 вертикально</option>
+                  <option value="1080x1080">1080×1080 квадрат</option>
+                </select>
+                <select id="rec-fps" title="Кадров в секунду">
+                  <option value="script">fps из сценария</option><option>24</option><option>30</option><option>60</option>
+                </select>
+                <select id="rec-quality" title="Качество">
+                  <option value="medium">среднее</option><option value="high" selected>высокое</option><option value="max">максимум</option>
+                </select>
+              </div>
+              <button id="rec-start" class="primary wide">⏺ Записать видео</button>
+              <p class="muted small">Кадры рендерятся в этом браузере покадрово (без рывков), кодируются в MP4 (H.264) или WebM и сохраняются в сцене.</p>
+            </section>
+
+            <section class="vsec">
+              <h4>Готовые видео <span id="video-count" class="muted"></span></h4>
+              <div id="videos"></div>
+            </section>
+          </div>
         </div>
       </aside>
     </main>
@@ -83,6 +155,20 @@
       <div class="row">
         <button value="cancel" formnovalidate>Отмена</button>
         <button id="code-save" class="primary" value="save">Применить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="script-dialog">
+    <form method="dialog">
+      <h3>Сценарий (JSON)</h3>
+      <p class="muted small">Координаты сцены: Z вверх, метры. Изменения проверяются на сервере.</p>
+      <textarea id="script-text" spellcheck="false"></textarea>
+      <details><summary class="small muted">Формат</summary><pre id="script-spec"></pre></details>
+      <p id="script-error" class="error"></p>
+      <div class="row">
+        <button value="cancel" formnovalidate>Отмена</button>
+        <button id="script-save" class="primary" value="save">Применить</button>
       </div>
     </form>
   </dialog>

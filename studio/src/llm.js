@@ -204,3 +204,32 @@ export async function plan(history, stateText, userText, handlers) {
   }
   return reply || 'Готово.';
 }
+
+// ───────────────────────────── Video script ─────────────────────────────
+
+/** Write a video script (JSON) for the scene's characters. Returns the parsed object (or raw text on bad JSON). */
+export async function generateVideoScript({ doc, sceneText, charactersText, current, prompt, feedback = [] }) {
+  const lines = [
+    `Scene objects (bounding boxes, meters, Z up):\n${sceneText}`,
+    '',
+    `Characters (use these keys and clip names exactly):\n${charactersText}`,
+    '',
+    current ? `Current script (change it if the request is an edit):\n${JSON.stringify(current)}` : 'There is no script yet.',
+    '',
+    `Request: ${prompt || 'a short, lively video that shows the characters in this scene'}`,
+  ];
+  if (feedback.length) lines.push('', `Your previous answer was rejected:\n${feedback.at(-1)}\nFix these problems.`);
+  const msg = await client.messages.create({
+    model: MODEL,
+    max_tokens: 12000,
+    output_config: { effort: 'medium' },
+    system: [{ type: 'text', text: `You direct short videos with animated characters inside a 3D scene.\n\n${doc}\n\nReply with ONLY the script in a single \`\`\`json block.`, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: lines.join('\n') }],
+  });
+  track(msg.usage);
+  check(msg);
+  const text = textOf(msg);
+  const m = text.match(/```(?:json)?\s*\n([\s\S]*?)```/);
+  const body = (m ? m[1] : text).trim();
+  try { return JSON.parse(body); } catch { return body; }
+}

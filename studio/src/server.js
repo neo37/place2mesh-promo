@@ -9,6 +9,7 @@ import { mimeOf, EXPORT_FORMATS } from './engine.js';
 import { exportBytes } from './engine-pool.js';
 import { getUsage, llmEnabled, MODEL } from './llm.js';
 import { mcpHandler } from './mcp.js';
+import * as video from './video.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
@@ -159,6 +160,38 @@ app.post('/api/scenes/:id/upload', express.raw({ type: () => true, limit: '60mb'
   res.json({ key: r.key });
 }));
 
+// ── video: characters, script, recorded videos ──
+app.post('/api/scenes/:id/characters', express.raw({ type: () => true, limit: '100mb' }), wrap((req, res) => {
+  if (req.query.builtin) return res.json(video.addCharacter(req.params.id, { builtin: String(req.query.builtin), name: req.query.name ? String(req.query.name) : undefined }));
+  res.json(video.addCharacter(req.params.id, { filename: String(req.query.filename || ''), name: req.query.name ? String(req.query.name) : undefined, bytes: req.body }));
+}));
+app.get('/api/scenes/:id/characters/:key/model.glb', wrap((req, res) => {
+  res.set('Cache-Control', 'private, max-age=31536000, immutable').type('model/gltf-binary').sendFile(video.characterFile(req.params.id, req.params.key));
+}));
+app.patch('/api/scenes/:id/characters/:key', json, wrap((req, res) => res.json(video.renameCharacter(req.params.id, req.params.key, String(req.body?.name || '')))));
+app.delete('/api/scenes/:id/characters/:key', wrap((req, res) => { video.removeCharacter(req.params.id, req.params.key); res.json({ ok: true }); }));
+app.put('/api/scenes/:id/video/script', json, wrap((req, res) => res.json(video.setScript(req.params.id, req.body?.script))));
+app.post('/api/scenes/:id/video/auto', wrap((req, res) => res.json(video.autoScriptFor(req.params.id))));
+app.post('/api/scenes/:id/video/undo', wrap((req, res) => res.json(video.undoScript(req.params.id))));
+app.post('/api/scenes/:id/video/generate', json, wrap(async (req, res) => res.json(await video.generateScript(req.params.id, String(req.body?.prompt || '').slice(0, 4000)))));
+app.get('/api/video/spec', (req, res) => res.type('text').send(video.SCRIPT_DOC));
+app.post('/api/scenes/:id/videos', express.raw({ type: () => true, limit: '1gb' }), wrap((req, res) => {
+  res.json(video.addVideo(req.params.id, { bytes: req.body, type: req.get('content-type'), meta: req.query }));
+}));
+app.get('/api/scenes/:id/videos/:vid/link', wrap((req, res) => {
+  video.videoFile(req.params.id, req.params.vid);
+  res.json({ url: linkFor(req, `/api/scenes/${req.params.id}/videos/${req.params.vid}`, true) });
+}));
+app.get('/api/scenes/:id/videos/:vid', wrap((req, res) => {
+  const { v, file } = video.videoFile(req.params.id, req.params.vid);
+  if (req.query.download) {
+    const name = `${(v.title || 'video').replace(/[^\p{L}\p{N}_-]+/gu, '_')}.${v.file.split('.').pop()}`;
+    res.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`);
+  }
+  res.type(v.type).sendFile(file);
+}));
+app.delete('/api/scenes/:id/videos/:vid', wrap((req, res) => { video.removeVideo(req.params.id, req.params.vid); res.json({ ok: true }); }));
+
 app.get('/api/scenes/:id/scene.glb', wrap((req, res) => {
   studio.getScene(req.params.id);
   const f = store.buildFile(req.params.id, 'scene.glb');
@@ -221,6 +254,7 @@ app.get('/api/scenes/:id/events', wrap((req, res) => {
 }));
 
 // ── static: UI + three.js ──
+app.use('/vendor/mediabunny', express.static(path.resolve(here, '../node_modules/mediabunny/dist/bundles'), { maxAge: '7d' }));
 app.use('/vendor/three', express.static(path.resolve(here, '../node_modules/three'), { maxAge: '7d' }));
 app.use(express.static(path.resolve(here, '../public')));
 

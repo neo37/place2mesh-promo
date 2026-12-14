@@ -11,7 +11,7 @@ events.setMaxListeners(0);
 const HISTORY = 8;
 const IMPORT_EXT = ['.glb', '.obj', '.stl'];
 
-function mustScene(id) {
+export function mustScene(id) {
   const s = store.getScene(id);
   if (!s) throw httpError(404, `scene ${id} not found`);
   return s;
@@ -25,7 +25,7 @@ export function httpError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-function touch(scene) {
+export function touch(scene) {
   store.saveScene(scene);
   events.emit('scene', scene.id);
 }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { initVideo } from '/video.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -145,6 +146,7 @@ function loadModel(version) {
     });
     world.add(model);
     if (!framed) { frame(); framed = true; } else updateSun();
+    video.refresh(); // the script camera wins over the initial framing
     applyHighlight();
   }, undefined, () => {
     if (id !== sceneId) return;
@@ -165,7 +167,18 @@ canvas.addEventListener('pointerup', (e) => {
   select(hit ? elementOfMesh(hit.object) : null, true);
 });
 
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(world, camera); });
+// ───────────────────────── video ─────────────────────────
+const video = initVideo({
+  world, camera, controls, renderer, canvas, grid, api, toast, download: (u) => download(u),
+  getSceneId: () => sceneId, select: (k) => select(k), switchTab: (n) => switchTab(n),
+});
+
+renderer.setAnimationLoop((now) => {
+  video.tick(now);
+  if (video.busy()) return; // the recorder drives the renderer
+  controls.update();
+  renderer.render(world, camera);
+});
 
 // ───────────────────────── scenes ─────────────────────────
 async function refreshList(list) {
@@ -200,7 +213,7 @@ $('#scene-delete').onclick = async () => {
 
 function openScene(id) {
   sceneId = id;
-  location.hash = id;
+  history.replaceState(null, '', `#${id}${currentTab === 'video' ? '/video' : ''}`);
   $('#scene-select').value = id;
   scene = null; selectedKey = null; loadedVersion = -1; framed = false;
   expanded.clear();
@@ -222,6 +235,7 @@ function onScene(s) {
   if (prevChat !== s.chat.length || prevThinking !== s.thinking) renderChat();
   renderObjects();
   renderQueue();
+  video.onScene(s);
   $('#empty-hint').hidden = s.elements.length > 0;
   const opt = [...$('#scene-select').options].find((o) => o.value === s.id);
   if (opt) opt.text = `${s.name} (${s.elements.length})`;
@@ -413,15 +427,26 @@ $('#mcp-info').onclick = () => {
   const url = `${location.origin}/mcp`;
   $('#mcp-cmd').textContent =
     `claude mcp add --transport http sculta-studio ${url} \\\n  --header "Authorization: Bearer <пароль>"\n\n` +
-    `Инструменты: list_scenes, create_scene, get_scene, chat, add_objects, modify_object,\nset_object_code, improve_scene, remove_objects, undo_object, upload_object,\nexport, render, queue_status, sculta_spec\n\nТекущая сцена: ${sceneId || '—'}`;
+    `Инструменты: list_scenes, create_scene, get_scene, chat, add_objects, modify_object,\nset_object_code, improve_scene, remove_objects, undo_object, upload_object,\nexport, render, queue_status, sculta_spec\nВидео: get_video, add_character, remove_character, set_video_script,\nauto_video_script, generate_video_script, delete_video\n\nТекущая сцена: ${sceneId || '—'}`;
   $('#mcp-dialog').showModal();
 };
 
+let currentTab = 'chat';
 function switchTab(name) {
+  currentTab = name;
+  video.setActive(name === 'video');
+  if (sceneId) history.replaceState(null, '', `#${sceneId}${name === 'video' ? '/video' : ''}`);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === `tab-${name}`));
 }
 document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+
+// Links like #<scene>/video (from MCP) also work on an open page.
+window.addEventListener('hashchange', () => {
+  const [id, tab] = location.hash.slice(1).split('/');
+  if (tab === 'video') switchTab('video');
+  if (id && id !== sceneId && [...$('#scene-select').options].some((o) => o.value === id)) openScene(id);
+});
 
 // ───────────────────────── boot ─────────────────────────
 async function start() {
@@ -430,7 +455,8 @@ async function start() {
   $('#login').hidden = true;
   $('#app').hidden = false;
   resize();
-  const fromHash = location.hash.slice(1);
+  const [fromHash, tab] = location.hash.slice(1).split('/');
+  if (tab === 'video') switchTab('video');
   if (list.some((s) => s.id === fromHash)) openScene(fromHash);
   else if (list[0]) openScene(list[0].id);
   else {

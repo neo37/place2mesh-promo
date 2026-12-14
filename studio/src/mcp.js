@@ -5,6 +5,7 @@ import { z } from 'zod';
 import * as studio from './studio.js';
 import { spec, specTopic, EXPORT_FORMATS, mimeOf } from './engine.js';
 import { exportBytes } from './engine-pool.js';
+import * as video from './video.js';
 
 const text = (obj) => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj, null, 1) }] });
 const WAIT_MS = 100_000;
@@ -39,7 +40,10 @@ function buildServer(ctx) {
       'A scene is a list of objects ("elements"); each element is Sculta-Pipe code whose part names start with its key. ' +
       'Objects are built one at a time through a queue. Use chat or add_objects to let the server model them with its own LLM, ' +
       'or write code yourself with set_object_code (read sculta_spec first; Z-up meters, floor z=0). ' +
-      'render returns a PNG preview; export returns a download link (GLB for three.js, also obj/stl/3mf/step/sculta).',
+      'render returns a PNG preview; export returns a download link (GLB for three.js, also obj/stl/3mf/step/sculta). ' +
+      'Video: add a rigged character (add_character, GLB with a skeleton, or the built-in mannequin), write a shot script ' +
+      '(set_video_script / generate_video_script / auto_video_script; see get_video for the format). The video is rendered by three.js ' +
+      'in the browser: open the web link from get_video, tab «Видео», button «Записать»; recorded files are listed by get_video.',
   });
 
   const sceneId = z.string().describe('Scene id from list_scenes / create_scene');
@@ -159,6 +163,72 @@ function buildServer(ctx) {
     const png = await exportBytes(studio.getScene(scene_id), 'png', key, view);
     return { content: [{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }] };
   });
+
+  // ── video ──
+  const videoState = (scene) => ({
+    web: ctx.link(`/#${scene.id}/video`, false),
+    characters: (scene.characters || []).map(({ key, name, clips, bones, size }) => ({ key, name, bones, size, clips })),
+    script: scene.video?.script || null,
+    warnings: scene.video?.warnings?.length ? scene.video.warnings : undefined,
+    videos: (scene.videos || []).map((v) => ({ ...v, url: ctx.link(`/api/scenes/${scene.id}/videos/${v.id}?download=1`, true) })),
+  });
+
+  server.registerTool('get_video', {
+    description: 'Video state of a scene: characters with their animation clips, the current shot script, recorded videos (download links), and optionally the script format.',
+    inputSchema: { scene_id: sceneId, include_format: z.boolean().default(true) },
+  }, async ({ scene_id, include_format }) => {
+    const st = videoState(studio.getScene(scene_id));
+    return text(include_format ? { ...st, script_format: video.SCRIPT_DOC } : st);
+  });
+
+  server.registerTool('add_character', {
+    description: 'Add a rigged character (GLB with a skin and animation clips) from a URL or base64, or builtin="mannequin" (15 bones; clips Idle, Walk, Run, Wave, Sit, Dance). The first character also gets an automatic script.',
+    inputSchema: {
+      scene_id: sceneId, name: z.string().optional(),
+      builtin: z.enum(['mannequin']).optional(), url: z.string().url().optional(), data_base64: z.string().optional(),
+    },
+  }, async ({ scene_id, name, builtin, url, data_base64 }) => {
+    let bytes;
+    if (url) {
+      const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+      if (!r.ok) throw new Error(`download failed: HTTP ${r.status}`);
+      bytes = Buffer.from(await r.arrayBuffer());
+    } else if (data_base64) bytes = Buffer.from(data_base64, 'base64');
+    else if (!builtin) throw new Error('give url, data_base64 or builtin');
+    const ch = video.addCharacter(scene_id, { name, builtin, bytes, filename: url ? new URL(url).pathname : 'character.glb' });
+    return text({ added: ch, ...videoState(studio.getScene(scene_id)) });
+  });
+
+  server.registerTool('remove_character', {
+    description: 'Remove a character (its actors are dropped from the script).',
+    inputSchema: { scene_id: sceneId, key: z.string() },
+  }, async ({ scene_id, key }) => { video.removeCharacter(scene_id, key); return text(videoState(studio.getScene(scene_id))); });
+
+  server.registerTool('set_video_script', {
+    description: 'Replace the shot script (JSON object or string, format in get_video). Returns the normalised script and warnings; errors are returned as text.',
+    inputSchema: { scene_id: sceneId, script: z.union([z.string(), z.record(z.string(), z.any())]) },
+  }, async ({ scene_id, script }) => {
+    const v = video.setScript(scene_id, script, 'mcp');
+    return text({ script: v.script, warnings: v.warnings, web: ctx.link(`/#${scene_id}/video`, false) });
+  });
+
+  server.registerTool('auto_video_script', {
+    description: 'Build a script automatically: characters walk into a free spot, show their clips, the camera follows.',
+    inputSchema: { scene_id: sceneId },
+  }, async ({ scene_id }) => { const v = video.autoScriptFor(scene_id); return text({ script: v.script, warnings: v.warnings }); });
+
+  server.registerTool('generate_video_script', {
+    description: "Let the studio's LLM write or edit the script from a description (e.g. 'Anna walks to the window, waves, the camera circles her').",
+    inputSchema: { scene_id: sceneId, prompt: z.string() },
+  }, async ({ scene_id, prompt }) => {
+    const v = await video.generateScript(scene_id, prompt);
+    return text({ script: v.script, warnings: v.warnings, web: ctx.link(`/#${scene_id}/video`, false) });
+  });
+
+  server.registerTool('delete_video', {
+    description: 'Delete a recorded video.',
+    inputSchema: { scene_id: sceneId, video_id: z.string() },
+  }, async ({ scene_id, video_id }) => { video.removeVideo(scene_id, video_id); return text({ ok: true }); });
 
   server.registerTool('queue_status', { description: 'What the build queue is doing.', inputSchema: {} }, async () => text(studio.queueState()));
 
