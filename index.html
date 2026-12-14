@@ -3,11 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sculta Studio — text to 3D scenes for three.js</title>
-  <meta name="description" content="A self-hosted studio that turns a chat into 3D scenes for three.js, one object at a time. Docker, MCP, GLB export. Built on the Sculta engine." />
-  <meta property="og:title" content="Sculta Studio" />
+  <title>Place2Mesh — describe a place, receive a 3D</title>
+  <meta name="description" content="A self-hosted studio that turns words into three.js scenes and videos with animated characters, one object at a time. Docker, MCP, GLB export, in-browser video recording. Built on the Sculta engine." />
+  <meta property="og:title" content="Place2Mesh" />
   <meta property="og:description" content="Describe a place. Receive a 3D. It arrives one object at a time, as places do." />
   <meta property="og:image" content="https://neo37.github.io/place2mesh-promo/shots/desktop.png" />
+  <link rel="alternate" hreflang="en" href="https://neo37.github.io/place2mesh-promo/?lang=en" />
+  <link rel="alternate" hreflang="ru" href="https://neo37.github.io/place2mesh-promo/?lang=ru" />
+  <link rel="alternate" hreflang="de" href="https://neo37.github.io/place2mesh-promo/?lang=de" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1l6 3.5v7L8 15l-6-3.5v-7z' fill='%237c9cff'/></svg>" />
   <script type="importmap">
     { "imports": {
@@ -61,77 +64,101 @@
     td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; }
     td code { white-space: nowrap; }
+    .langs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .langs button { font: inherit; font-size: 13px; padding: 4px 9px; background: none; border: 0; color: var(--muted); cursor: pointer; }
+    .langs button.on { background: var(--accent); color: #0c1020; font-weight: 700; }
+    .lead2 { color: var(--muted); max-width: 760px; margin: 0 0 16px; }
+    .vrow { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; }
+    .vrow video { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: #000; display: block; aspect-ratio: 16 / 9; }
+    .vsteps { display: grid; gap: 10px; }
+    .vsteps .card { padding: 12px 14px; }
+    .vsteps .card p { font-size: 14px; }
     footer { margin: 70px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
-    @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } .shots img.m { max-width: 320px; margin: 0 auto; } nav .hide-m { display: none; } }
+    @media (max-width: 720px) { .shots, .vrow { grid-template-columns: 1fr; } .shots img.m { max-width: 320px; margin: 0 auto; } nav .hide-m { display: none; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <nav>
-      <a class="logo" href="./"><svg width="20" height="20" viewBox="0 0 16 16"><path d="M8 1l6 3.5v7L8 15l-6-3.5v-7z" fill="#7c9cff"/></svg>Sculta Studio</a>
+      <a class="logo" href="./"><svg width="20" height="20" viewBox="0 0 16 16"><path d="M8 1l6 3.5v7L8 15l-6-3.5v-7z" fill="#7c9cff"/></svg>Place2Mesh</a>
       <span class="spacer"></span>
-      <a class="hide-m" href="#how">How it works</a>
-      <a class="hide-m" href="#deploy">Deploy</a>
+      <a class="hide-m" href="#how" data-i18n="nav.how">How it works</a>
+      <a class="hide-m" href="#video" data-i18n="nav.video">Video</a>
+      <a class="hide-m" href="#deploy" data-i18n="nav.deploy">Deploy</a>
       <a class="hide-m" href="#mcp">MCP</a>
-      <a href="https://github.com/neo37/place2mesh-promo/tree/main/studio">GitHub</a>
+      <a href="https://github.com/neo37/place2mesh-promo">GitHub</a>
+      <span class="langs" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ru">RU</button><button data-lang="de">DE</button></span>
     </nav>
 
     <section class="hero">
-      <h1>Describe a place.<br />Receive a 3D.</h1>
-      <p class="epigraph">The furniture was never there. Then someone typed “armchair”, a queue noticed, and now it has a bounding box.</p>
-      <p class="lead">A self-hosted studio that turns a chat into 3D scenes for three.js. A cheap model plans the scene, the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine builds it one object at a time and checks every piece, and the viewer updates live. Upload your own meshes, export anything, or drive it all from Claude Code over MCP.</p>
+      <h1 data-i18n="hero.h1">Describe a place.<br />Receive a 3D.</h1>
+      <p class="epigraph" data-i18n="hero.epigraph">The furniture was never there. Then someone typed “armchair”, a queue noticed, and now it has a bounding box.</p>
+      <p class="lead" data-i18n="hero.lead">A self-hosted studio that turns words into three.js scenes and short videos. A cheap model plans the place, the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine builds it one object at a time and checks every piece, rigged characters walk through it, and the browser films the result. Upload your own meshes, export anything, or drive it all from Claude Code over MCP.</p>
       <div class="btns">
-        <a class="btn primary" href="#deploy">Run it on a VDS</a>
-        <a class="btn" href="https://github.com/neo37/place2mesh-promo/tree/main/studio">Source code</a>
-        <a class="btn" href="models/reading-corner.glb" download>Download demo GLB</a>
+        <a class="btn primary" href="#deploy" data-i18n="hero.run">Run it on a VDS</a>
+        <a class="btn" href="https://github.com/neo37/place2mesh-promo" data-i18n="hero.source">Source code</a>
+        <a class="btn" href="models/reading-corner.glb" download data-i18n="hero.download">Download demo GLB</a>
       </div>
     </section>
 
     <div id="demo">
       <canvas id="c"></canvas>
       <div class="bar">
-        <span class="tag">Demo scene: 18 objects, 109 parts, built in the studio</span>
-        <button id="fit">Reset view</button>
-        <a href="models/reading-corner.sculta" target="_blank">View .sculta source</a>
-        <button id="open">Open your GLB…</button>
+        <span class="tag" data-i18n="demo.tag">Demo scene: 18 objects, 109 parts, built in the studio</span>
+        <button id="fit" data-i18n="demo.fit">Reset view</button>
+        <a href="models/reading-corner.sculta" target="_blank" data-i18n="demo.source">View .sculta source</a>
+        <button id="open" data-i18n="demo.open">Open your GLB…</button>
         <input id="file" type="file" accept=".glb,.gltf" hidden />
       </div>
-      <div class="hint">Drag to orbit · scroll to zoom · click an object · drop a .glb here</div>
+      <div class="hint" data-i18n="demo.hint">Drag to orbit · scroll to zoom · click an object · drop a .glb here</div>
       <div id="picked" hidden></div>
-      <div id="drop">Drop a .glb to view it</div>
+      <div id="drop" data-i18n="demo.drop">Drop a .glb to view it</div>
     </div>
-    <p class="caption">This page is static, so there is no chat here, only the result. The reading corner was built in the studio object by object through the queue: oak boards with staggered seams, a window with glass and sill, linen curtains, a radiator, an armchair with cushions, a coffee table with books and a mug, a bookshelf of 20 runs of books, an arc lamp, a fiddle-leaf fig with 28 leaves, a painting, a clock, a blanket basket and a sleeping cat. Every Sculta part is a named node in the exact GLB the studio exports (~1 MB), rendered with plain three.js and <code>GLTFLoader</code>, so you can click it. The code is generated by <a href="https://github.com/neo37/place2mesh-promo/blob/main/studio/site/demo/scene.mjs">site/demo/scene.mjs</a>.</p>
+    <p class="caption" data-i18n="demo.caption">This page is static, so there is no chat here, only the result. The reading corner was built in the studio object by object through the queue: oak boards with staggered seams, a window with glass and sill, linen curtains, a radiator, an armchair with cushions, a coffee table with books and a mug, a bookshelf of 20 runs of books, an arc lamp, a fiddle-leaf fig with 28 leaves, a painting, a clock, a blanket basket and a sleeping cat. Every Sculta part is a named node in the exact GLB the studio exports (~1 MB), rendered with plain three.js and <code>GLTFLoader</code>, so you can click it. The code is generated by <a href="https://github.com/neo37/place2mesh-promo/blob/main/studio/site/demo/scene.mjs">site/demo/scene.mjs</a>.</p>
 
-    <h2 id="how">How it works</h2>
+    <h2 id="how" data-i18n="how.h2">How it works</h2>
     <div class="flow">
-      <div>You describe the scene in the chat, or call <code>chat</code> over MCP.</div>
-      <div>A planner (Claude Haiku 5.5) splits it into objects with sizes and positions.</div>
-      <div>The queue builds them <b>one at a time</b>. For each, the model writes Sculta-Pipe code.</div>
-      <div>The server evaluates it on top of the scene and runs a geometry lint. Errors go back to the model, up to 4 attempts.</div>
-      <div>The scene is rebuilt into a GLB in milliseconds and pushed to every open viewer.</div>
+      <div data-i18n="how.1">You describe the scene in the chat, or call <code>chat</code> over MCP.</div>
+      <div data-i18n="how.2">A planner (Claude Haiku 5.5) splits it into objects with sizes and positions.</div>
+      <div data-i18n="how.3">The queue builds them <b>one at a time</b>. For each, the model writes Sculta-Pipe code.</div>
+      <div data-i18n="how.4">The server evaluates it on top of the scene and runs a geometry lint. Errors go back to the model, up to 4 attempts.</div>
+      <div data-i18n="how.5">The scene is rebuilt into a GLB in milliseconds and pushed to every open viewer.</div>
     </div>
 
-    <h2>What you get</h2>
+    <h2 id="video" data-i18n="video.h2">Characters and video</h2>
+    <p class="lead2" data-i18n="video.lead">Put rigged characters into the scene, describe what happens, and record a video. Rendering runs in the viewer's own browser, so the server stays small.</p>
+    <div class="vrow">
+      <video src="media/mannequin-demo.mp4" poster="media/mannequin-demo.jpg" controls muted loop playsinline preload="none"></video>
+      <div class="vsteps">
+        <div class="card" data-i18n="video.c1"><h3>1 · Characters</h3><p>Any GLB with a skeleton and animation clips (Mixamo, Blender, Ready Player Me), or the built-in mannequin with Idle, Walk, Run, Wave, Sit and Dance.</p></div>
+        <div class="card" data-i18n="video.c2"><h3>2 · Script</h3><p>One sentence for the model, an automatic script that walks around the furniture, or JSON by hand: actions over time, walks, facing, camera moves, follows and cuts.</p></div>
+        <div class="card" data-i18n="video.c3"><h3>3 · Preview</h3><p>A player with a scrubber, clickable beats and a frame guide showing exactly what gets into the shot.</p></div>
+        <div class="card" data-i18n="video.c4"><h3>4 · Record</h3><p>Frame by frame at a fixed step, encoded with WebCodecs to MP4/H.264 or WebM, 720p to 1080p, vertical or square. Saved in the scene with a link.</p></div>
+      </div>
+    </div>
+    <p class="caption" data-i18n="video.caption">This clip came out of the studio as is: the built-in mannequin, the automatic script, 1280×720 at 24 fps. Recorded in about 5 seconds.</p>
+
+    <h2 data-i18n="what.h2">What you get</h2>
     <div class="grid">
-      <div class="card"><h3>Chat that edits geometry</h3><p>“Make the sofa green and move it to the window”. The planner turns this into a precise change for one object, and the queue applies it.</p></div>
-      <div class="card"><h3>✨ Improve scene</h3><p>One button runs a detail pass over every object in turn: bevels, legs, handles, trims, material splits. You can also improve a single object.</p></div>
-      <div class="card"><h3>Objects, not a blob</h3><p>Every object has its own code, history, undo, regenerate and hand edit. Click a mesh in the viewer to select its object.</p></div>
-      <div class="card"><h3>Bring your own mesh</h3><p>Upload GLB, OBJ or STL, or drag and drop it. Then move, scale and recolor it from the chat like anything else.</p></div>
-      <div class="card"><h3>Export everything</h3><p>The whole scene or any object as GLB for three.js, OBJ, STL, 3MF, STEP or the <code>.sculta</code> source.</p></div>
-      <div class="card"><h3>Remote MCP</h3><p>Claude Code sees the same scenes, edits them, renders PNG previews and downloads exports. Changes show up in the browser immediately.</p></div>
-      <div class="card"><h3>Cheap to run</h3><p>Claude Haiku 5.5 at $0.10 / $0.50 per million tokens. The engine is a 0.8 MB WebAssembly module, about 100 MB RAM in total.</p></div>
-      <div class="card"><h3>Hard to hang</h3><p>Sculta runs in a worker thread with a timeout, so a runaway script fails one object instead of the whole server.</p></div>
+      <div class="card" data-i18n="what.1"><h3>Chat that edits geometry</h3><p>“Make the sofa green and move it to the window”. The planner turns this into a precise change for one object, and the queue applies it.</p></div>
+      <div class="card" data-i18n="what.2"><h3>✨ Improve scene</h3><p>One button runs a detail pass over every object in turn: bevels, legs, handles, trims, material splits. You can also improve a single object.</p></div>
+      <div class="card" data-i18n="what.3"><h3>Objects, not a blob</h3><p>Every object has its own code, history, undo, regenerate and hand edit. Click a mesh in the viewer to select its object.</p></div>
+      <div class="card" data-i18n="what.4"><h3>Bring your own mesh</h3><p>Upload GLB, OBJ or STL, or drag and drop it. Then move, scale and recolor it from the chat like anything else.</p></div>
+      <div class="card" data-i18n="what.5"><h3>Export everything</h3><p>The whole scene or any object as GLB for three.js, OBJ, STL, 3MF, STEP or the <code>.sculta</code> source.</p></div>
+      <div class="card" data-i18n="what.6"><h3>Remote MCP</h3><p>Claude Code sees the same scenes, edits them, adds characters, writes video scripts, renders PNG previews and downloads exports. Changes show up in the browser immediately.</p></div>
+      <div class="card" data-i18n="what.7"><h3>Cheap to run</h3><p>Claude Haiku 5.5 at $0.10 / $0.50 per million tokens. The engine is a 0.8 MB WebAssembly module; the whole service takes about 120 MB of RAM.</p></div>
+      <div class="card" data-i18n="what.8"><h3>Hard to hang</h3><p>Sculta runs in a worker thread with a timeout, so a runaway script fails one object instead of the whole server.</p></div>
     </div>
 
-    <h2>Screenshots</h2>
+    <h2 data-i18n="shots.h2">Screenshots</h2>
     <div class="shots">
       <img src="shots/desktop.png" alt="Studio on desktop: viewer and object list" loading="lazy" />
       <img class="m" src="shots/mobile.png" alt="Studio on a phone" loading="lazy" />
     </div>
-    <p class="caption">The interface is in Russian. Geometry is international.</p>
+    <p class="caption" data-i18n="shots.caption">The interface is in Russian. Geometry is international.</p>
 
-    <h2 id="deploy">Deploy on a VDS</h2>
-    <p>1 vCPU and 1 GB RAM is enough. You need Docker and an Anthropic API key.</p>
+    <h2 id="deploy" data-i18n="deploy.h2">Deploy on a VDS</h2>
+    <p data-i18n="deploy.p1">1 vCPU and 1 GB RAM is enough, no GPU: videos are rendered in the browser. You need Docker and an Anthropic API key.</p>
 <pre>git clone https://github.com/neo37/place2mesh-promo.git
 cd place2mesh-promo/studio
 cp .env.example .env        # ANTHROPIC_API_KEY, APP_PASSWORD
@@ -139,23 +166,24 @@ docker compose up -d --build                     # http://127.0.0.1:3000
 
 # with HTTPS: set DOMAIN and PUBLIC_URL in .env, point DNS at the server
 docker compose --profile https up -d --build     # Caddy + Let's Encrypt</pre>
-    <p>Scenes, uploads and builds live in <code>./data</code>. Copy that folder to back up.</p>
+    <p data-i18n="deploy.p2">Scenes, uploads, characters, videos and builds live in <code>./data</code>. Copy that folder to back up.</p>
 
-    <h2 id="mcp">Connect Claude Code</h2>
-<pre>claude mcp add --transport http sculta-studio https://3d.example.com/mcp \
+    <h2 id="mcp" data-i18n="mcp.h2">Connect Claude Code</h2>
+<pre>claude mcp add --transport http place2mesh https://3d.example.com/mcp \
   --header "Authorization: Bearer &lt;APP_PASSWORD&gt;"</pre>
     <table>
-      <tr><th>Tool</th><th>What it does</th></tr>
-      <tr><td><code>create_scene</code>, <code>list_scenes</code>, <code>get_scene</code></td><td>scenes, objects, bounding boxes, errors, code</td></tr>
-      <tr><td><code>chat</code></td><td>the same director as the web chat</td></tr>
-      <tr><td><code>add_objects</code>, <code>modify_object</code>, <code>improve_scene</code></td><td>generation by the server model, through the queue</td></tr>
-      <tr><td><code>set_object_code</code></td><td>write Sculta code yourself and get build errors and lint back</td></tr>
-      <tr><td><code>upload_object</code></td><td>GLB / OBJ / STL from base64 or a URL</td></tr>
-      <tr><td><code>export</code>, <code>render</code></td><td>signed download links and PNG previews</td></tr>
-      <tr><td><code>remove_objects</code>, <code>undo_object</code>, <code>queue_status</code>, <code>sculta_spec</code></td><td>the rest</td></tr>
+      <tr><th data-i18n="mcp.th1">Tool</th><th data-i18n="mcp.th2">What it does</th></tr>
+      <tr><td><code>create_scene</code>, <code>list_scenes</code>, <code>get_scene</code></td><td data-i18n="mcp.1">scenes, objects, bounding boxes, errors, code</td></tr>
+      <tr><td><code>chat</code></td><td data-i18n="mcp.2">the same director as the web chat</td></tr>
+      <tr><td><code>add_objects</code>, <code>modify_object</code>, <code>improve_scene</code></td><td data-i18n="mcp.3">generation by the server model, through the queue</td></tr>
+      <tr><td><code>set_object_code</code></td><td data-i18n="mcp.4">write Sculta code yourself and get build errors and lint back</td></tr>
+      <tr><td><code>upload_object</code></td><td data-i18n="mcp.5">GLB / OBJ / STL from base64 or a URL</td></tr>
+      <tr><td><code>export</code>, <code>render</code></td><td data-i18n="mcp.6">signed download links and PNG previews</td></tr>
+      <tr><td><code>add_character</code>, <code>set_video_script</code>, <code>generate_video_script</code>, <code>auto_video_script</code>, <code>get_video</code></td><td data-i18n="mcp.7">characters, video scripts, links to recorded videos</td></tr>
+      <tr><td><code>remove_objects</code>, <code>undo_object</code>, <code>remove_character</code>, <code>delete_video</code>, <code>queue_status</code>, <code>sculta_spec</code></td><td data-i18n="mcp.8">the rest</td></tr>
     </table>
 
-    <h2>Use the result in three.js</h2>
+    <h2 data-i18n="three.h2">Use the result in three.js</h2>
 <pre>import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 new GLTFLoader().load('reading-corner.glb', (gltf) => {
@@ -163,12 +191,13 @@ new GLTFLoader().load('reading-corner.glb', (gltf) => {
   gltf.scene.getObjectByName('armchair').position.x += 0.5; // nodes are named after objects
 });</pre>
 
-    <footer>
-      Sculta Studio lives in <a href="https://github.com/neo37/place2mesh-promo">neo37/place2mesh-promo</a>, a fork of <a href="https://github.com/wrong-nebula/sculta">wrong-nebula/sculta</a>.
+    <footer data-i18n="footer">
+      Place2Mesh lives in <a href="https://github.com/neo37/place2mesh-promo">neo37/place2mesh-promo</a> and is built on the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine by wrong-nebula.
       GPL-3.0-or-later. three.js is served from jsDelivr.
     </footer>
   </div>
 
+  <script type="module" src="i18n.js"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -260,7 +289,7 @@ new GLTFLoader().load('reading-corner.glb', (gltf) => {
     // Local GLB viewer: nothing is uploaded anywhere.
     function openFile(f) {
       if (!f) return;
-      f.arrayBuffer().then((buf) => loader.parse(buf, '', show, (err) => alert('Not a valid glTF: ' + err.message)));
+      f.arrayBuffer().then((buf) => loader.parse(buf, '', show, (err) => alert((window.i18nText?.('demo.badglb') || 'Not a valid glTF') + ': ' + err.message)));
     }
     const file = document.getElementById('file');
     document.getElementById('open').onclick = () => file.click();
