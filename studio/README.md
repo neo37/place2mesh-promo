@@ -4,9 +4,9 @@
 
 A self-hosted web studio that turns text into 3D scenes for three.js, built on the [Sculta](../README.md) engine and Claude Haiku 5.5.
 
-**Landing page and live demo viewer:** https://neo37.github.io/sculta/
+**Landing page and live demo viewer:** https://neo37.github.io/place2mesh-promo/
 
-![Studio](https://neo37.github.io/sculta/shots/desktop.png)
+![Studio](https://neo37.github.io/place2mesh-promo/shots/desktop.png)
 
 - **Chat.** Describe the scene in words. A planner LLM splits it into separate objects and queues them.
 - **Queue.** Objects are built **one at a time**. The LLM writes Sculta-Pipe code, the server checks the geometry against the rest of the scene and retries up to 4 times with the error fed back. Each finished object appears at once in every open viewer (SSE).
@@ -24,7 +24,7 @@ The web UI is in Russian.
 1 vCPU and 1 GB RAM is enough. The image build is the heaviest part; the service itself uses about 100 MB RAM.
 
 ```bash
-git clone https://github.com/neo37/sculta.git && cd sculta/studio
+git clone https://github.com/neo37/place2mesh-promo.git && cd place2mesh-promo/studio
 cp .env.example .env      # set ANTHROPIC_API_KEY and your own APP_PASSWORD
 docker compose up -d --build
 ```
