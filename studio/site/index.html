@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Place2Mesh — describe a place, receive a 3D</title>
-  <meta name="description" content="A self-hosted studio that turns words into three.js scenes and videos with animated characters, one object at a time. Docker, MCP, GLB export, in-browser video recording. Built on the Sculta engine." />
+  <meta name="description" content="Describe a place in words and get a 3D scene for three.js, then put characters in it and record a video in the browser. Chat editing, export to GLB, OBJ, STL, 3MF, STEP, Claude Code over MCP." />
   <meta property="og:title" content="Place2Mesh" />
   <meta property="og:description" content="Describe a place. Receive a 3D. It arrives one object at a time, as places do." />
   <meta property="og:image" content="https://neo37.github.io/place2mesh-promo/shots/desktop.png" />
@@ -73,6 +73,10 @@
     .vsteps { display: grid; gap: 10px; }
     .vsteps .card { padding: 12px 14px; }
     .vsteps .card p { font-size: 14px; }
+    .access { margin: 64px 0 0; padding: 26px 28px; border: 1px solid var(--accent); border-radius: 16px; background: linear-gradient(135deg, #7c9cff22, #4659c222); }
+    .access h2 { margin-top: 0; }
+    .access p { max-width: 700px; }
+    .access .mail { margin-left: 12px; color: var(--muted); }
     footer { margin: 70px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
     @media (max-width: 720px) { .shots, .vrow { grid-template-columns: 1fr; } .shots img.m { max-width: 320px; margin: 0 auto; } nav .hide-m { display: none; } }
   </style>
@@ -84,19 +88,19 @@
       <span class="spacer"></span>
       <a class="hide-m" href="#how" data-i18n="nav.how">How it works</a>
       <a class="hide-m" href="#video" data-i18n="nav.video">Video</a>
-      <a class="hide-m" href="#deploy" data-i18n="nav.deploy">Deploy</a>
+      <a class="hide-m" href="#access" data-i18n="nav.access">Access</a>
       <a class="hide-m" href="#mcp">MCP</a>
-      <a href="https://github.com/neo37/place2mesh-promo">GitHub</a>
+      <a class="hide-m" href="https://github.com/neo37/place2mesh-promo" data-i18n="nav.oss">Open source</a>
       <span class="langs" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ru">RU</button><button data-lang="de">DE</button></span>
     </nav>
 
     <section class="hero">
       <h1 data-i18n="hero.h1">Describe a place.<br />Receive a 3D.</h1>
       <p class="epigraph" data-i18n="hero.epigraph">The furniture was never there. Then someone typed “armchair”, a queue noticed, and now it has a bounding box.</p>
-      <p class="lead" data-i18n="hero.lead">A self-hosted studio that turns words into three.js scenes and short videos. A cheap model plans the place, the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine builds it one object at a time and checks every piece, rigged characters walk through it, and the browser films the result. Upload your own meshes, export anything, or drive it all from Claude Code over MCP.</p>
+      <p class="lead" data-i18n="hero.lead">Describe a room, a shop or a courtyard in words, and Place2Mesh builds it as a 3D scene for three.js, object by object, with every piece checked. Then put characters in it and record a video right in the browser. Edit in chat, export to any format, or work from Claude Code.</p>
       <div class="btns">
-        <a class="btn primary" href="#deploy" data-i18n="hero.run">Run it on a VDS</a>
-        <a class="btn" href="https://github.com/neo37/place2mesh-promo" data-i18n="hero.source">Source code</a>
+        <a class="btn primary" href="mailto:hexneo36@gmail.com?subject=Place2Mesh" data-i18n="hero.access">Get access</a>
+        <a class="btn" href="#video" data-i18n="hero.watch">Watch the video</a>
         <a class="btn" href="models/reading-corner.glb" download data-i18n="hero.download">Download demo GLB</a>
       </div>
     </section>
@@ -126,7 +130,7 @@
     </div>
 
     <h2 id="video" data-i18n="video.h2">Characters and video</h2>
-    <p class="lead2" data-i18n="video.lead">Put rigged characters into the scene, describe what happens, and record a video. Rendering runs in the viewer's own browser, so the server stays small.</p>
+    <p class="lead2" data-i18n="video.lead">Put rigged characters into the scene, describe what happens, and record a video. It renders right in the browser, in seconds.</p>
     <div class="vrow">
       <video src="media/mannequin-demo.mp4" poster="media/mannequin-demo.jpg" controls muted loop playsinline preload="none"></video>
       <div class="vsteps">
@@ -146,8 +150,8 @@
       <div class="card" data-i18n="what.4"><h3>Bring your own mesh</h3><p>Upload GLB, OBJ or STL, or drag and drop it. Then move, scale and recolor it from the chat like anything else.</p></div>
       <div class="card" data-i18n="what.5"><h3>Export everything</h3><p>The whole scene or any object as GLB for three.js, OBJ, STL, 3MF, STEP or the <code>.sculta</code> source.</p></div>
       <div class="card" data-i18n="what.6"><h3>Remote MCP</h3><p>Claude Code sees the same scenes, edits them, adds characters, writes video scripts, renders PNG previews and downloads exports. Changes show up in the browser immediately.</p></div>
-      <div class="card" data-i18n="what.7"><h3>Cheap to run</h3><p>Claude Haiku 5.5 at $0.10 / $0.50 per million tokens. The engine is a 0.8 MB WebAssembly module; the whole service takes about 120 MB of RAM.</p></div>
-      <div class="card" data-i18n="what.8"><h3>Hard to hang</h3><p>Sculta runs in a worker thread with a timeout, so a runaway script fails one object instead of the whole server.</p></div>
+      <div class="card" data-i18n="what.7"><h3>In the browser, on a phone too</h3><p>Nothing to install. The studio works on desktop and mobile, and videos are rendered on the viewer's own device.</p></div>
+      <div class="card" data-i18n="what.8"><h3>Nothing breaks the scene</h3><p>Every object is built and checked on its own. A failed attempt is retried and never takes the rest of the scene down with it.</p></div></div>
     </div>
 
     <h2 data-i18n="shots.h2">Screenshots</h2>
@@ -157,20 +161,15 @@
     </div>
     <p class="caption" data-i18n="shots.caption">The interface is in Russian. Geometry is international.</p>
 
-    <h2 id="deploy" data-i18n="deploy.h2">Deploy on a VDS</h2>
-    <p data-i18n="deploy.p1">1 vCPU and 1 GB RAM is enough, no GPU: videos are rendered in the browser. You need Docker and an Anthropic API key.</p>
-<pre>git clone https://github.com/neo37/place2mesh-promo.git
-cd place2mesh-promo/studio
-cp .env.example .env        # ANTHROPIC_API_KEY, APP_PASSWORD
-docker compose up -d --build                     # http://127.0.0.1:3000
-
-# with HTTPS: set DOMAIN and PUBLIC_URL in .env, point DNS at the server
-docker compose --profile https up -d --build     # Caddy + Let's Encrypt</pre>
-    <p data-i18n="deploy.p2">Scenes, uploads, characters, videos and builds live in <code>./data</code>. Copy that folder to back up.</p>
+    <section id="access" class="access">
+      <h2 data-i18n="access.h2">Get access</h2>
+      <p data-i18n="access.p">Place2Mesh is available on request. We will set up a studio for you or your team, help with the first scenes and add your own characters. Write what you want to build.</p>
+      <a class="btn primary" href="mailto:hexneo36@gmail.com?subject=Place2Mesh" data-i18n="access.btn">Write to us</a>
+      <span class="mail">hexneo36@gmail.com</span>
+    </section>
 
     <h2 id="mcp" data-i18n="mcp.h2">Connect Claude Code</h2>
-<pre>claude mcp add --transport http place2mesh https://3d.example.com/mcp \
-  --header "Authorization: Bearer &lt;APP_PASSWORD&gt;"</pre>
+    <p data-i18n="mcp.p">The studio is also a remote MCP server: Claude Code and other MCP clients get the same scenes and tools as the web interface, and every change appears in the browser at once.</p>
     <table>
       <tr><th data-i18n="mcp.th1">Tool</th><th data-i18n="mcp.th2">What it does</th></tr>
       <tr><td><code>create_scene</code>, <code>list_scenes</code>, <code>get_scene</code></td><td data-i18n="mcp.1">scenes, objects, bounding boxes, errors, code</td></tr>
@@ -192,8 +191,8 @@ new GLTFLoader().load('reading-corner.glb', (gltf) => {
 });</pre>
 
     <footer data-i18n="footer">
-      Place2Mesh lives in <a href="https://github.com/neo37/place2mesh-promo">neo37/place2mesh-promo</a> and is built on the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine by wrong-nebula.
-      GPL-3.0-or-later. three.js is served from jsDelivr.
+      Place2Mesh · <a href="mailto:hexneo36@gmail.com?subject=Place2Mesh">hexneo36@gmail.com</a><br />
+      The code is open: <a href="https://github.com/neo37/place2mesh-promo">github.com/neo37/place2mesh-promo</a> (GPL-3.0-or-later), built on the <a href="https://github.com/wrong-nebula/sculta">Sculta</a> engine by wrong-nebula.
     </footer>
   </div>
 
